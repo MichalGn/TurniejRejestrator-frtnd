@@ -1,0 +1,95 @@
+<app-header-panel />
+<div class="page-container">
+  <mat-card class="center-card">
+    <h2 class="form-title">Rejestracja klubowa</h2>
+    <!-- <h3 class="form-subtitle"></h3> -->
+
+    <!-- <form class="club-form" [formGroup]="form" (ngSubmit)="submit()"> -->
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+
+
+      <!-- <app-players-panel [group]="form.get('players') as FormGroup"></app-players-panel>
+  <app-contact-panel [group]="form.get('contact') as FormGroup"></app-contact-panel>
+  <app-comment-panel [group]="form.get('comment') as FormGroup"></app-comment-panel> -->
+      <!-- <app-coaches-panel [group]="form.get('coaches') as FormGroup" (countChange)="coachesCount = $event" (coachesPrice)="coachesTotalPrice = $event"></app-coaches-panel> -->
+
+      <mat-accordion>
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title> Klub </mat-panel-title>
+          </mat-expansion-panel-header>
+          <app-club-panel [group]="clubGroup"></app-club-panel>
+        </mat-expansion-panel>
+
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+
+            <mat-panel-title>
+              Trenerzy
+              <div matBadge="{{ coachesCount }}" [matBadgeHidden]="coachesCount === 0" matBadgeOverlap="false"
+                matBadgeSize="large" style="margin-top:-10px; margin-left: 5px">
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <app-coaches-panel (countChange)="coachesCount = $event" (coachesPrice)="coachesTotalPrice = $event"
+            (coachesChange)="coachesRows = $event">
+          </app-coaches-panel>
+        </mat-expansion-panel>
+
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>Zawodnicy
+              <div matBadge="{{ playersCount }}" [matBadgeHidden]="playersCount === 0" matBadgeOverlap="false"
+                matBadgeSize="large" style="margin-top:-10px; margin-left: 5px">
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <app-players-panel (countChange)="playersCount = $event" (playersPrice)="playersTotalPrice = $event"
+            (playersChange)="playersRows = $event">
+          </app-players-panel>
+
+        </mat-expansion-panel>
+
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title> Dane kontaktowe </mat-panel-title>
+          </mat-expansion-panel-header>
+          <app-contact-panel [group]="contactGroup" [emailExists]="emailExists">
+          </app-contact-panel>
+        </mat-expansion-panel>
+
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title> Uwagi </mat-panel-title>
+          </mat-expansion-panel-header>
+          <app-comment-panel [group]="commentGroup"></app-comment-panel>
+        </mat-expansion-panel>
+
+      </mat-accordion>
+
+      <!-- @if (totalPrice > 0) { -->
+      <div class="price-banner">
+        <mat-icon>payments</mat-icon>
+        Do zapłaty: <strong>{{ coachesTotalPrice + playersTotalPrice | currency:'PLN':'symbol':'1.0-0':'pl' }}</strong>
+      </div>
+      <!-- } -->
+
+      <!-- [disabled]="form.invalid || emailExists || wasSent"> -->
+
+      <mat-card-actions class="actions-center">
+        @if(!wasSent) {
+        <button mat-raised-button color="warn" class="cta-btn" type="submit" [disabled]="form.invalid || wasSent">
+          Wyślij zgłoszenie
+        </button>
+        } @else {
+        <div class="success-banner" role="status" aria-live="polite">
+          <mat-icon>check_circle</mat-icon>
+          <span>Dziękujemy. Zgłoszenie zostało wysłane.</span>
+        </div>
+        }
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>

@@ -1,0 +1,35 @@
+.shell {
+  height: calc(100vh - 80px);
+}
+
+/* or 100vh if no header above */
+
+.left-nav {
+  width: 240px;
+  padding-top: 20px;
+  background: #f5f7fa;
+  border-right: 1px solid rgba(0, 0, 0, .08);
+}
+
+.left-nav .mat-drawer-inner-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.bottom-nav {
+  margin-top: auto;
+}
+
+/* stick to bottom */
+
+/* Optional: remove right border when overlay to avoid double edge */
+@media (max-width: 900px) {
+  .left-nav {
+    border-right: none;
+  }
+}
+
+.flex-1 {
+  flex: 1 1 auto;
+}

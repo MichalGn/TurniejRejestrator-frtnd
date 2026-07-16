@@ -1,0 +1,54 @@
+services:
+  frontend_service:
+    image: turniejrejestrator-frtnd_image
+    ports:
+      - 8084:80
+    depends_on:
+       - backend_service
+    restart: always
+    container_name: turniejrejestrator-frtnd_container
+    environment:
+        - BACKEND=http://127.0.0.1:9084
+    networks:
+       - turniejrejestrator_network
+
+  backend_service:
+     image: turniejrejestrator-bcknd_image
+     environment:
+       - POSTGRESQL_HOST=postgres_service
+       - POSTGRESQL_PORT=5432
+       - POSTGRESQL_DATABASE=turniejrejestratordb
+       - POSTGRESQL_USER=programturniejrejestrator
+       - POSTGRESQL_PASSWORD=lavo24
+     ports:
+     - 9084:8080
+     volumes:
+     - ./deployments:/opt/jboss/wildfly/standalone/deployments/turniejrejestrator-bcknd.war
+     depends_on:
+     - postgres_service
+     restart: always
+     container_name: turniejrejestrator-bcknd_container
+     networks:
+       - turniejrejestrator_network
+
+  postgres_service:
+    image: postgres:16
+    environment:
+     - POSTGRES_USER=postgres
+     - POSTGRES_PASSWORD=czyste84!
+     - POSTGRES_DB=turniejrejestratordb
+     - TZ='Europe/Warsaw'  
+    ports:
+      - 5432:5432
+    volumes:
+      #- ./pgdata:/var/lib/postgresql/data #PROD
+      - ../../db/pgdata:/var/lib/postgresql/data   #laptop
+    restart: always
+    container_name: turniejrejestrator-postgresdb_container
+    networks:
+      - turniejrejestrator_network
+      
+networks:
+  turniejrejestrator_network:
+    driver: bridge
+

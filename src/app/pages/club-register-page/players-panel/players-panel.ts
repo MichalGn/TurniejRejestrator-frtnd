@@ -1,0 +1,108 @@
+import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { MatCard } from "@angular/material/card";
+import { MatInputModule } from "@angular/material/input";
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggle } from "@angular/material/slide-toggle";
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { PersonData, PlayerData } from '../../../_services/shared/registration/registration-service';
+import { SnackbarService } from '../../../_services/shared/snackbar/snackbar';
+import { MatDialog } from '@angular/material/dialog';
+import { PriceService } from '../../../_services/shared/price/price-service';
+import { CurrencyPipe } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { PlayerDialog } from '../player-dialog/player-dialog';
+
+export type PlayerRow = PlayerData & { fee: number };
+
+@Component({
+  selector: 'app-players-panel',
+  imports: [MatTableModule, MatIconModule, MatProgressSpinnerModule, MatButtonModule, MatTooltipModule, CurrencyPipe],
+  templateUrl: './players-panel.html',
+  styleUrl: './players-panel.scss'
+})
+export class PlayersPanel {
+  @Output() countChange = new EventEmitter<number>();
+  @Output() playersPrice = new EventEmitter<number>();
+  @Output() playersChange = new EventEmitter<PlayerRow[]>();
+
+  displayedColumns: string[] = ['rowNumber', 'firstname', 'lastname', 'category', 'games', 'supperFri', 'nightFriSat', 'dinnerSat', 'supperSat', 'nightSatSun', 'dinnerSun', 'fee', 'actions'];
+
+  dataSource = new MatTableDataSource<PlayerRow>([]);
+  loading = false;
+  private snackbar = inject(SnackbarService);
+  readonly dialog = inject(MatDialog);
+  private priceService = inject(PriceService);
+
+  openDialog(): void {
+    const dialogRef = this.dialog.open(PlayerDialog, {
+      disableClose: true,
+      data: {
+        firstname: '',
+        lastname: '',
+        supperFri: false,
+        nightFriSat: false,
+        dinnerSat: false,
+        supperSat: false,
+        nightSatSun: false,
+        dinnerSun: false,
+        fee: 0
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result?: PlayerData) => {
+      if (!result) return;
+      const fee = this.computeFee(result);
+      this.dataSource.data = [...this.dataSource.data, { ...result, fee }]; 
+      this.emit();
+    });
+  }
+
+  editUser(item: PlayerRow): void {
+    const dialogRef = this.dialog.open(PlayerDialog, {
+      disableClose: true,
+      data: { edit: true, ...item },   // pass current row incl. id
+    });
+
+    dialogRef.afterClosed().subscribe((result?: PlayerData) => {
+      if (!result) return;
+
+      const data = this.dataSource.data;
+      const idx = result.id
+        ? data.findIndex(r => r.id === result.id)
+        : data.findIndex(r => r.firstname === item.firstname && r.lastname === item.lastname);
+
+      if (idx > -1) {
+        const fee = this.computeFee(result); // ✅ recompute on edit
+        data[idx] = { ...data[idx], ...result, fee };
+        this.dataSource.data = [...data];
+        this.emit();
+      }
+    });
+  }
+
+  delete(item: PlayerRow): void {
+    if (!confirm(`Usunąć trenera ${item.firstname} ${item.lastname}?`)) return;
+    const next = this.dataSource.data.filter(r => (item.id ? r.id !== item.id : r !== item));
+    this.dataSource.data = next;
+    this.emit();
+  }
+
+  private computeFee(v: PlayerData): number {
+    return this.priceService.calculateTotalPlayer({
+      category: v.category,
+      games: v.games,
+      nights: { friSat: v.nightFriSat, satSun: v.nightSatSun },
+      meals: { supperFri: v.supperFri, supperSat: v.supperSat, dinnerSun: v.dinnerSun }
+    });
+  }
+
+  private emit() {
+    this.countChange.emit(this.dataSource.data.length);
+    const total = this.dataSource.data.reduce((sum, r) => sum + (r.fee ?? 0), 0);
+    this.playersPrice.emit(total);
+    this.playersChange.emit([...this.dataSource.data]);
+  }
+}

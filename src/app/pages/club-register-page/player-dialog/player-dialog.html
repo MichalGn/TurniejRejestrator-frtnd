@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+<form #form="ngForm">
+    <mat-dialog-content>
+        <!-- <p>Dane użytkownika</p> -->
+        <div class="dialog-form">
+            <mat-form-field class="form-field">
+                <mat-label>Imię</mat-label>
+                <input matInput [(ngModel)]="firstname" autocomplete="firstname"
+                    [ngModelOptions]="{standalone: true}" />
+            </mat-form-field>
+
+            <mat-form-field class="form-field">
+                <mat-label>Nazwisko</mat-label>
+                <input matInput [(ngModel)]="lastname" autocomplete="lastname" [ngModelOptions]="{standalone: true}" />
+            </mat-form-field>
+
+            <mat-form-field class="form-field">
+                <mat-label>Kategoria</mat-label>
+                <mat-select [(ngModel)]="category" name="category">
+                    <mat-option value="KP">KP</mat-option>
+                    <mat-option value="GP">GP</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field class="form-field">
+                <mat-label>Liczba gier</mat-label>
+                <mat-select [(ngModel)]="games" name="games">
+                    <mat-option value="1g">1 gra</mat-option>
+                    <mat-option value="2g">2 gry</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field class="form-field">
+                <mat-label>Płeć</mat-label>
+                <mat-select [(ngModel)]="gender" name="gender">
+                    <mat-option value="m">mężczyzna</mat-option>
+                    <mat-option value="f">kobieta</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <app-accomodation-and-meal [group]="accGroup" [disableDinnerSat]="true">
+            </app-accomodation-and-meal>
+        </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions>
+        <button mat-button (click)="onNoClick()">Anuluj</button>
+        <button mat-button (click)="edit ? onEditClick() : onAddClick()" [disabled]="form.invalid">
+            {{ buttonDesc }}
+        </button>
+    </mat-dialog-actions>
+</form>

@@ -1,0 +1,1 @@
+docker exec -it turniejrejestrator-postgresdb_container psql -U postgres -d turniejrejestratordb

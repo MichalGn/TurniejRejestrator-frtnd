@@ -1,0 +1,31 @@
+<div [formGroup]="group" class="page-container">
+  <mat-card class="center-card">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nazwa klubu</mat-label>
+      <input matInput formControlName="name" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>NIP</mat-label>
+      <input matInput formControlName="nip" />
+      @if (f.nip.touched && f.nip.hasError('required')) {
+        <mat-error>Podaj NIP</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Ulica i numer</mat-label>
+      <input matInput formControlName="streetNo" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Kod pocztowy</mat-label>
+      <input matInput formControlName="zip_code" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Miejscowość</mat-label>
+      <input matInput formControlName="city" />
+    </mat-form-field>
+  </mat-card>
+</div>

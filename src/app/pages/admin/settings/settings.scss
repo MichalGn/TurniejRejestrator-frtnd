@@ -1,0 +1,53 @@
+:host {
+    margin-left: 10px;
+    margin-top: 30px;
+}
+
+.list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    overflow-y: auto;
+    height: calc(100% - 100px);
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 800px;
+    /* adjust for your needs */
+    gap: 16px;
+}
+
+.label {
+    flex: 1;
+    text-align: right;
+    font-weight: 500;
+    font-size: 1.1rem;
+    min-width: 450px;
+    /* bigger font */
+}
+
+.value {
+    flex: 2;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.label,
+.value {
+  font-size: 1.25rem; /* same for both */
+}
+
+
+// .label {
+//   flex: 1;
+//   text-align: right; /* right-align label text */
+//   font-weight: 500;
+// }
+
+// .value {
+//   flex: 2;
+// }

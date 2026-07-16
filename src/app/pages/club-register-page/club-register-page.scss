@@ -1,0 +1,154 @@
+.page-container {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center; // center horizontally
+  align-items: flex-start; //center;     // center vertically
+  background-color: #f5f5f5; // soft background
+  padding-top: 30px;
+}
+
+.center-card {
+  padding: 24px;
+  width: 1100px;
+  text-align: center;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.form-title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 20px;
+  font-weight: normal;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface);
+  text-align: center;
+}
+
+/* --- nights block --- */
+.nights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  align-items: center;
+  margin-bottom: 10px;
+
+  /* make toggles stretch nicely in their cells */
+  mat-slide-toggle { width: 100%; }
+
+  /* force a specific item into the right column */
+  .col-2 { grid-column: 2; }
+}
+
+/* --- two equal columns for some fields --- */
+.two-col-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+/* Stack on narrow screens */
+@media (max-width: 600px) {
+  .nights {
+    grid-template-columns: 1fr;
+
+    .col-2 { grid-column: auto; }
+  }
+
+  .two-col-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- price banner --- */
+.price-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  background: #ffebee;      /* light red */
+  color: #b71c1c;           /* deep red text */
+  border: 1px solid #ffcdd2;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  &.muted {
+    background: #fff3cd;    /* soft amber for info */
+    color: #7a5b00;
+    border-color: #ffe08a;
+  }
+}
+
+/* --- submit button --- */
+.cta-btn {
+  height: 56px;
+  padding: 0 28px;
+  font-size: 1.05rem;
+  border-radius: 12px;
+  letter-spacing: .02em;
+  box-shadow: var(--mat-elevation-6);
+
+  /* ensure red background even if theme vars don’t paint it */
+  background-color: #d32f2f !important;
+  color: #fff !important;
+
+  &:hover { background-color: #b71c1c !important; }
+  &:disabled { opacity: .55; cursor: not-allowed; }
+
+  margin-bottom: 10px;
+}
+
+.cta-btn.full { width: 100%; }
+
+/* inline error shown as hint (right-aligned) */
+.error-inline {
+  color: #d32f2f;
+  display: block;      /* make sure it takes the row */
+  text-align: right;   /* right align to match mat-hint end */
+  margin-top: 4px;
+}
+
+.actions-center {
+  display: flex;               /* mat-card-actions is flex by default, this is safe */
+  justify-content: center;     /* center the children */
+}
+
+.success-banner {
+  display: inline-flex;          /* nie rozciąga się na całą szerokość */
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: clamp(16px, 1.1vw + .2rem, 20px);
+  line-height: 1.25;
+
+  /* ciemna zieleń + jasne tło */
+  color: #1b5e20;                /* dark green */
+  background: #e8f5e9;           /* very light green */
+  border: 1px solid #c8e6c9;
+
+  box-shadow: var(--mat-elevation-2);
+}
+
+.success-banner mat-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+}
