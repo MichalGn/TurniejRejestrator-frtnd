@@ -1,14 +1,24 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { RegistrationStatus } from '../../../pages/admin/registrations/registration-list/registration-list';
 
 const API = environment.apiUrl + 'register';
 const httpOptions = { headers: new HttpHeaders().set('content-type', 'application/json') };
 
+export interface RegistrationStatusCounts {
+  unverifiedCnt: number;
+  verifiedCnt: number;
+  removedCnt: number;
+  allCnt: number;
+  coachesCnt: number;
+  playersCnt: number;
+}
+
 /** --- existing types left as-is --- */
 export type Gender = 'm' | 'f' | 's' | null;
-export type Category = 'KP' | 'GP' | null;
+export type Category = 'KT' | 'GP' | null;
 export type Games = '1g' | '2g' | null;
 
 export interface PersonData {
@@ -27,10 +37,12 @@ export interface PersonData {
 
 export interface PlayerData extends PersonData {
   category: Category;
+  birthYear: number;
   games: Games;
 }
 
 export interface IndividualRegisterData extends PersonData {
+  birthYear: number | null;
   category: Category;
   games: Games;
   city: string;
@@ -40,7 +52,6 @@ export interface IndividualRegisterData extends PersonData {
   price: number;
 }
 
-/** --- NEW: club registration payload types --- */
 export interface ClubInfo {
   name: string;
   nip: string;
@@ -69,6 +80,15 @@ export interface ClubRegisterPayload {
   };
 }
 
+export interface RegistrationSummary {
+  registrationId: number;
+  fullName: string;
+  email?: string;
+  clubName?: string;
+  createdAt: string;
+  status: RegistrationStatus;
+}
+
 @Injectable({ providedIn: 'root' })
 export class RegistrationService {
   private http = inject(HttpClient);
@@ -77,7 +97,6 @@ export class RegistrationService {
     return this.http.post(`${API}/individual`, payload, httpOptions);
   }
 
-  /** ✅ Correct endpoint + payload type for club registration */
   submitClubRegistration(payload: ClubRegisterPayload): Observable<unknown> {
     return this.http.post(`${API}/club`, payload, httpOptions);
   }
@@ -85,4 +104,39 @@ export class RegistrationService {
   readEmails(): Observable<unknown> {
     return this.http.get(`${API}/emails`, httpOptions);
   }
+
+  findListByStatus(status: RegistrationStatus): Observable<RegistrationSummary[]> {
+    const params = new HttpParams().set('status', status);
+    //return this.http.get<RegistrationSummary[]>(`${API}/registers`, { params });
+    return this.http.get<RegistrationSummary[]>(`${API}`, { params });
+  }
+
+  updateStatus(id: number, status: RegistrationStatus): Observable<RegistrationSummary> {
+    const params = new HttpParams().set('status', status);
+    return this.http.put<RegistrationSummary>(`${API}/${id}`, null, {
+      params,
+      headers: httpOptions.headers,
+    });
+  }
+
+  findById(registrationId: number): Observable<RegistrationSummary> {
+    return this.http.get<RegistrationSummary>(`${API}/${registrationId}`, httpOptions);
+  }
+
+  countByStatuses(): Observable<RegistrationStatusCounts> {
+    return this.http.get<RegistrationStatusCounts>(`${API}/counts`, httpOptions);
+  }
+
+  readAll(): Observable<unknown> {
+    return this.http.get(`${API}/all`, httpOptions);
+  }
+
+  readCoaches(): Observable<unknown> {
+    return this.http.get(`${API}/coaches`, httpOptions);
+  }
+
+  readPlayers(): Observable<unknown> {
+    return this.http.get(`${API}/players`, httpOptions);
+  }
+
 }

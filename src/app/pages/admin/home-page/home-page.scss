@@ -2,8 +2,7 @@
   height: calc(100vh - 80px);
 }
 
-/* or 100vh if no header above */
-
+/* Drawer */
 .left-nav {
   width: 240px;
   padding-top: 20px;
@@ -11,25 +10,30 @@
   border-right: 1px solid rgba(0, 0, 0, .08);
 }
 
+/* Make inner container flex so spacer can push the bottom list down */
 .left-nav .mat-drawer-inner-container {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
+/* Bottom list (no need for margin-top:auto anymore) */
 .bottom-nav {
-  margin-top: auto;
+  padding-bottom: 12px;
 }
 
-/* stick to bottom */
+.nav-divider {
+  margin: 8px 0;
+  opacity: .5;
+}
 
-/* Optional: remove right border when overlay to avoid double edge */
 @media (max-width: 900px) {
-  .left-nav {
-    border-right: none;
-  }
+  .left-nav { border-right: none; }
 }
 
-.flex-1 {
-  flex: 1 1 auto;
+.flex-1 { flex: 1 1 auto; }
+
+.badge-neutral ::ng-deep .mat-badge-content {
+  background: #9e9e9e;
+  color: #fff;
 }

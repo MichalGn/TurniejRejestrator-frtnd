@@ -40,12 +40,14 @@ readonly dialogRef = inject(MatDialogRef<PlayerDialog>);
 
   firstname: string = this.data.firstname;
   lastname: string = this.data.lastname;
+  birthYear: number = this.data.birthYear;
   gender: Gender = this.data.gender;
   category: Category = this.data.category;
   games: Games = this.data.games;
   loading: boolean = false;
-
   accGroup: FormGroup;
+
+  maxYear = new Date().getFullYear();
 
   constructor(private fb: FormBuilder) {
     this.accGroup = this.fb.group({
@@ -62,6 +64,7 @@ readonly dialogRef = inject(MatDialogRef<PlayerDialog>);
     // prefill firstname/lastname if present
     this.firstname = this.data?.firstname ?? this.firstname ?? '';
     this.lastname = this.data?.lastname ?? this.lastname ?? '';
+    this.birthYear = this.data?.birthYear ?? this.birthYear ?? '';
     this.gender = this.data?.gender ?? this.gender ?? null;
 
     // prefill the reactive group for edit
@@ -91,6 +94,7 @@ readonly dialogRef = inject(MatDialogRef<PlayerDialog>);
 
       firstname: this.firstname,
       lastname: this.lastname,
+      birthYear: this.birthYear,
       gender: this.gender,
       category: this.category,
       games: this.games,
@@ -116,6 +120,7 @@ readonly dialogRef = inject(MatDialogRef<PlayerDialog>);
     // editable fields
     firstname: this.firstname,
     lastname: this.lastname,
+    birthYear: this.birthYear,
     gender: this.gender,
     category: this.category,
     games: this.games,
@@ -131,7 +136,6 @@ readonly dialogRef = inject(MatDialogRef<PlayerDialog>);
 
   this.dialogRef.close(player);
 }
-
 
   onChange(username: string | undefined): void {
     console.log('Coach changed to:', username);

@@ -51,7 +51,7 @@ export interface SelfUpdateUserData {
 })
 export class UserService {
   private http = inject(HttpClient);
-  
+
   updateSelfuser(selfuser: SelfUpdateUserData): Observable<any> {
     return this.http.put(`${API}\selfuser`, selfuser, httpOptions);
   }

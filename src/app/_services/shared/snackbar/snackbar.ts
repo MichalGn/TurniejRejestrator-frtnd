@@ -25,4 +25,13 @@ export class SnackbarService {
       panelClass: 'error-snackbar'
     });
   }
+
+  showWarning(message: string, duration: number = 4000, action: string = '✕') {
+    this.snackBar.open(message, action, {
+      duration,
+      horizontalPosition: 'right',
+      verticalPosition: 'top',
+      panelClass: 'error-snackbar'
+    });
+  }
 }

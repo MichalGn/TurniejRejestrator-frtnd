@@ -19,8 +19,8 @@ import { PlayerRow, PlayersPanel } from "./players-panel/players-panel";
 import { MatBadgeModule } from '@angular/material/badge';
 import { ContactPanel } from "./contact-panel/contact-panel";
 import { CommentPanel } from "./comment-panel/comment-panel";
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 
 @Component({
   selector: 'app-club-register-page',
@@ -30,7 +30,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
     MatCardModule, MatIconModule, MatButtonModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
     MatSlideToggleModule, HeaderPanel, CurrencyPipe, ClubPanel, CoachesPanel, PlayersPanel,
-    MatBadgeModule, ContactPanel, CommentPanel],
+    MatBadgeModule, ContactPanel, CommentPanel, MatProgressSpinnerModule],
   templateUrl: './club-register-page.html',
   styleUrl: './club-register-page.scss'
 })
@@ -56,7 +56,7 @@ export class ClubRegisterPage {
   form = this.fb.group({
     club: this.fb.group({
       name: ['', [Validators.required]],
-      nip: [''],
+      nip: ['', [Validators.pattern(/^\d{0,10}$/)]], //bez myślników
       streetNo: [''],
       zip_code: [''],
       city: [''],
@@ -102,58 +102,6 @@ export class ClubRegisterPage {
       });
   }
 
-  /*
-  submit() {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-
-    // const payload = {
-    //   club: this.form.value.club,
-    //   coaches: this.coachesRows,
-    //   players: this.playersRows,
-    //   contact: this.form.value.contact,
-    //   comment: this.form.value.comment?.comment ?? '',
-    //   totals: {
-    //     coachesTotalPrice: this.coachesTotalPrice,
-    //     playersTotalPrice: this.playersTotalPrice,
-    //     grandTotal: this.coachesTotalPrice + this.playersTotalPrice
-    //   }
-    // };
-
-    const payload: ClubRegisterPayload = {
-      club: this.form.value.club,  //Type 'Partial<{ name: string | null; nip: string | null; streetNo: string | null; zip_code: string | null; city: string | null; }> | undefined' is not assignable to type 'ClubInfo'.  Type 'undefined' is not assignable to type 'ClubInfo'.
-      coaches: this.coachesRows,
-      players: this.playersRows,
-      contact: this.form.value.contact, //Type 'Partial<{ fullName: string | null; email: string | null; repeatEmail: string | null; phone: string | null; }> | undefined' is not assignable to type 'ContactInfo'.  Type 'undefined' is not assignable to type 'ContactInfo'.ts(2322)registration-service.ts(63, 3): The expected type comes from property 'contact' which is declared here on type
-      comment: this.form.value.comment?.comment ?? '',
-      totals: {
-        coachesTotalPrice: this.coachesTotalPrice,
-        playersTotalPrice: this.playersTotalPrice,
-        grandTotal: this.coachesTotalPrice + this.playersTotalPrice
-      }
-    };
-
-    console.log('contact group:', this.contactGroup.getRawValue()); // optional sanity check
-    console.log('Submitting:', payload);
-    this.loading = true;
-    this.registrationService.submitClubRegistration(payload).subscribe({
-      next: (data: any) => {
-        this.snackbar.showSuccess(`Zgłoszenie przyjęte, czeka na weryfikację. Sprawdź maila`);
-      },
-      error: e => {
-        this.loading = false;
-        this.snackbar.showError('Zgłoszenie grupowe zakończne niepowodzeniem', e);
-      },
-      complete: () => {
-        this.loading = false;
-        this.wasSent = true;
-        //this.resetForm();
-      },
-    });
-
-  }
-*/
-  //constructor(private dialog: MatDialog) { }
-
   submit() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
 
@@ -188,6 +136,9 @@ export class ClubRegisterPage {
     const coaches = this.coachesRows as unknown as ClubRegisterPayload['coaches'];
     const players = this.playersRows as unknown as ClubRegisterPayload['players'];
 
+console.log("abc, this.coachesRows:", this.coachesRows)
+console.log("abc, this.playersRows:", this.playersRows)
+
     // 4) Final payload satisfies ClubRegisterPayload
     const payload: ClubRegisterPayload = {
       club,
@@ -205,7 +156,7 @@ export class ClubRegisterPage {
     console.log('Submitting:', payload);
     this.loading = true;
     this.registrationService.submitClubRegistration(payload).subscribe({
-      next: () => this.snackbar.showSuccess('Zgłoszenie przyjęte, czeka na weryfikację. Sprawdź maila'),
+      next: () => this.snackbar.showSuccess('Zgłoszenie przyjęte, czeka na weryfikację.'),
       error: e => {
         this.loading = false;
         this.snackbar.showError('Zgłoszenie grupowe zakończne niepowodzeniem', e);

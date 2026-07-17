@@ -29,6 +29,9 @@ export class ListHeader<T> implements OnInit{
   @Input() service: any;
   @Output() itemsDataSourceChanged: EventEmitter<MatTableDataSource<T>> = new EventEmitter<MatTableDataSource<T>>();
   @Output() loadingChanged: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() exportToCsvFile: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() exportShortToPdfFile: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() exportFullToPdfFile: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   configFiles = false;
   activeOnly = true;

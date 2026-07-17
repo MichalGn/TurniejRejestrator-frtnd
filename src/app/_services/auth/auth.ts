@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '../../../environments/environment';
+
 
 const AUTH_API = environment.apiUrl + 'auth/';
 
@@ -27,11 +28,12 @@ const httpOptions = {
   providedIn: 'root'
 })
 export class AuthService {
+  http = inject(HttpClient);
 
-  constructor(
-    private http: HttpClient,
-    //private router: Router,
-  ) {}
+  // constructor(
+  //   private http: HttpClient,
+  //   //private router: Router,
+  // ) {}
 
   login(username: string, password: string): Observable<any> {
     return this.http.post(AUTH_API + 'signin', { username, password }, httpOptions);

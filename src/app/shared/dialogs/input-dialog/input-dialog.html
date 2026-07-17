@@ -9,7 +9,7 @@
 <mat-dialog-actions>
   <button mat-button (click)="onNoClick()">Anuluj</button>
   <button mat-button [mat-dialog-close]="newName" (click)="onAdd()">
-    {{ data.defaultValue === null || data.defaultValue === undefined || data.defaultValue.length===0 ? 'Dodaj' : 'Edytuj' }}
+    {{ data.defaultValue === null || data.defaultValue === undefined || data.defaultValue.length===0 ? 'Dodaj' : 'Zmień' }}
 
   </button>
 </mat-dialog-actions>

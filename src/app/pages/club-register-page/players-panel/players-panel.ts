@@ -28,7 +28,7 @@ export class PlayersPanel {
   @Output() playersPrice = new EventEmitter<number>();
   @Output() playersChange = new EventEmitter<PlayerRow[]>();
 
-  displayedColumns: string[] = ['rowNumber', 'firstname', 'lastname', 'category', 'games', 'supperFri', 'nightFriSat', 'dinnerSat', 'supperSat', 'nightSatSun', 'dinnerSun', 'fee', 'actions'];
+  displayedColumns: string[] = ['rowNumber', 'firstname', 'lastname', 'birthYear', 'category', 'games', 'supperFri', 'nightFriSat', 'dinnerSat', 'supperSat', 'nightSatSun', 'dinnerSun', 'fee', 'actions'];
 
   dataSource = new MatTableDataSource<PlayerRow>([]);
   loading = false;
@@ -55,7 +55,7 @@ export class PlayersPanel {
     dialogRef.afterClosed().subscribe((result?: PlayerData) => {
       if (!result) return;
       const fee = this.computeFee(result);
-      this.dataSource.data = [...this.dataSource.data, { ...result, fee }]; 
+      this.dataSource.data = [...this.dataSource.data, { ...result, fee }];
       this.emit();
     });
   }
@@ -100,6 +100,14 @@ export class PlayersPanel {
   }
 
   private emit() {
+    const rows = [...this.dataSource.data];
+    console.log('PlayersPanel.emit rows:', rows);
+    this.countChange.emit(rows.length);
+    this.playersPrice.emit(rows.reduce((s, r) => s + (r.fee ?? 0), 0));
+    this.playersChange.emit(rows);
+  }
+
+  private x_emit() {
     this.countChange.emit(this.dataSource.data.length);
     const total = this.dataSource.data.reduce((sum, r) => sum + (r.fee ?? 0), 0);
     this.playersPrice.emit(total);

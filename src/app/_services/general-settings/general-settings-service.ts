@@ -29,7 +29,6 @@ export class GeneralSettingsService {
   }
 
   findByKey1(key1: string): Observable<any> {
-    console.log("findByKeyJedne, key1:", key1)
     const params = new HttpParams().set('key1', key1);
     return this.http.get(`${API}findByKey1`, { ...httpOptions, params });
   }

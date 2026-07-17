@@ -7,14 +7,28 @@
       <input matInput (keyup)="applyFilter($event)" placeholder="Filtr" #input />
     </mat-form-field>
 
-    @if(showExpand && 4>5) {
+    @if(showExpand) {
       <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="More options">
         <mat-icon>more_vert</mat-icon>
       </button>
     }
-
     
     <mat-menu #menu="matMenu" >
+      <button mat-menu-item (click)="exportToCsvFile.emit()">
+        <mat-icon>upload</mat-icon>
+        <span>Export do txt</span>
+      </button>
+
+      <button mat-menu-item (click)="exportShortToPdfFile.emit()">
+        <mat-icon>upload</mat-icon>
+        <span>Raport skrócony</span>
+      </button>
+
+      <button mat-menu-item (click)="exportFullToPdfFile.emit()">
+        <mat-icon>upload</mat-icon>
+        <span>Raport pełny</span>
+      </button>
+
         <!--
       @if(showExpand && roleImpex) {
       <button mat-menu-item (click)="export2File()">
@@ -35,12 +49,13 @@
       <mat-divider></mat-divider>
       }
     -->
-      <button mat-menu-item [disabled]="!activeOnly" (click)="activeOnly = false; findAll()">
+
+      <!--button mat-menu-item [disabled]="!activeOnly" (click)="activeOnly = false; findAll()">
         {{showAll}}
       </button>
       <button mat-menu-item [disabled]="activeOnly" (click)="activeOnly = true; findAll()">
         {{showOnlyActive}}
-      </button>
+      </button-->
     </mat-menu>
 
   </div>

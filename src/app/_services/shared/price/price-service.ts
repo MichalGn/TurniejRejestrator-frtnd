@@ -3,10 +3,6 @@ import { GeneralSettingsService } from '../../general-settings/general-settings-
 import { BehaviorSubject, catchError, concatMap, finalize, from, of, tap } from 'rxjs';
 import { Category, Games, Gender } from '../registration/registration-service';
 
-// export type Gender = 'm' | 'f';
-// export type Category = 'KP' | 'GP';
-// export type Games = '1g' | '2g';
-
 export interface CoachPriceCalcInput {
   gender: Gender;
   nights: { friSat: boolean; satSun: boolean };
@@ -32,8 +28,8 @@ export class PriceService {
   private generalSettingsService = inject(GeneralSettingsService);
 
   private readonly KEYS = [
-    'kp_1g_0n', 'kp_1g_1n', 'kp_1g_2n',
-    'kp_2g_0n', 'kp_2g_1n', 'kp_2g_2n',
+    'kt_1g_0n', 'kt_1g_1n', 'kt_1g_2n',
+    'kt_2g_0n', 'kt_2g_1n', 'kt_2g_2n',
     'gp_1g_0n', 'gp_1g_1n', 'gp_1g_2n',
     'gp_2g_0n', 'gp_2g_1n', 'gp_2g_2n',
     'tr_1n', 'tr_2n',

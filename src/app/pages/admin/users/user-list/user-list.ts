@@ -16,10 +16,12 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { UserDialog } from '../user-dialog/user-dialog';
 import { ConfirmationDialog } from '../../../../shared/dialogs/confirmation-dialog/confirmation-dialog';
 import { SnackbarService } from '../../../../_services/shared/snackbar/snackbar';
+import { MatTooltipHarness } from '@angular/material/tooltip/testing';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-user-list',
-  imports: [CommonModule, ListHeader, MatProgressSpinnerModule, MatTableModule, MatIconModule, MatButtonModule],
+  imports: [CommonModule, ListHeader, MatProgressSpinnerModule, MatTableModule, MatIconModule, MatButtonModule, MatTooltipModule],
   templateUrl: './user-list.html',
   styleUrl: './user-list.scss'
 })

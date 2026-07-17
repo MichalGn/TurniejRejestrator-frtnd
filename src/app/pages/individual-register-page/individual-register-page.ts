@@ -17,6 +17,7 @@ import { Category, Games, Gender, IndividualRegisterData, RegistrationService } 
 import { SnackbarService } from '../../_services/shared/snackbar/snackbar';
 import { distinctUntilChanged } from 'rxjs/operators';
 import { AccomodationAndMeal } from "../../shared/accomodation-and-meal/accomodation-and-meal";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 
 
 @Component({
@@ -28,8 +29,9 @@ import { AccomodationAndMeal } from "../../shared/accomodation-and-meal/accomoda
     MatCardModule, MatIconModule, MatButtonModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
     MatSlideToggleModule, HeaderPanel, CurrencyPipe,
-    AccomodationAndMeal
-],
+    AccomodationAndMeal,
+    MatProgressSpinnerModule
+  ],
   templateUrl: './individual-register-page.html',
   styleUrl: './individual-register-page.scss'
 })
@@ -43,11 +45,16 @@ export class IndividualRegisterPage implements OnInit {
   emailExists: boolean = false;
   private existingEmailsSet = new Set<string>();
   wasSent = false;
+  maxYear = new Date().getFullYear();
 
   /** The reactive form model */
   form = this.fb.nonNullable.group({
     firstname: ['', [Validators.required, Validators.minLength(3)]],
     lastname: ['', [Validators.required, Validators.minLength(3)]],
+    birthYear: this.fb.control<number | null>(
+      null,
+      [Validators.required, Validators.min(1900), Validators.max(this.maxYear)]
+    ),
     gender: this.fb.control<Gender | null>(null, Validators.required),
     category: this.fb.control<Category | null>(null, Validators.required),
     games: this.fb.control<Games | null>(null, Validators.required),
@@ -111,7 +118,7 @@ export class IndividualRegisterPage implements OnInit {
       return;
     }
 
-    const payload: IndividualRegisterData = {
+    const payload: IndividualRegisterData = { 
       id: undefined,
       ...this.form.getRawValue(),
       price: this.totalPrice
@@ -121,7 +128,7 @@ export class IndividualRegisterPage implements OnInit {
     this.loading = true;
     this.registrationService.individualRegister(payload).subscribe({
       next: (data: any) => {
-        this.snackbar.showSuccess(`Zgłoszenie przyjęte, czeka na weryfikację. Sprawdź maila`);
+        this.snackbar.showSuccess(`Zgłoszenie przyjęte, czeka na weryfikację.`);
       },
       error: e => {
         this.loading = false;

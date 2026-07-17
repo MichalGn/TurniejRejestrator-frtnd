@@ -15,9 +15,24 @@
             </mat-form-field>
 
             <mat-form-field class="form-field">
+                <mat-label>Rok urodzenia</mat-label>
+                <input matInput name="birthYear" type="number" inputmode="numeric" step="1" min="1900" [max]="maxYear"
+                    required [(ngModel)]="birthYear" [ngModelOptions]="{ standalone: true }" #birthYearCtrl="ngModel" />
+                    @if(birthYearCtrl.touched && birthYearCtrl.errors?.['required']) {
+                        <mat-error>Wymagane</mat-error>
+                    }
+                    @if(birthYearCtrl.touched && birthYearCtrl.errors?.['min']) {
+                        <mat-error>Minimalny rok: 1900</mat-error>
+                    }
+                    @if(birthYearCtrl.touched && birthYearCtrl.errors?.['max']) {
+                        <mat-error>Maksymalny rok: {{ maxYear }}</mat-error>
+                    }
+            </mat-form-field>
+
+            <mat-form-field class="form-field">
                 <mat-label>Kategoria</mat-label>
                 <mat-select [(ngModel)]="category" name="category">
-                    <mat-option value="KP">KP</mat-option>
+                    <mat-option value="KT">KT</mat-option>
                     <mat-option value="GP">GP</mat-option>
                 </mat-select>
             </mat-form-field>

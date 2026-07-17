@@ -20,19 +20,38 @@
                 </mat-form-field>
             </div>
 
-            <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Płeć</mat-label>
-                <mat-select formControlName="gender">
-                    <mat-option value="m">mężczyzna</mat-option>
-                    <mat-option value="f">kobieta</mat-option>
-                </mat-select>
-            </mat-form-field>
+            <div class="two-col-row">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Płeć</mat-label>
+                    <mat-select formControlName="gender">
+                        <mat-option value="m">mężczyzna</mat-option>
+                        <mat-option value="f">kobieta</mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Rok urodzenia</mat-label>
+                    <input matInput formControlName="birthYear" type="number" inputmode="numeric" step="1" />
+                    <!-- @if (f.birthYear.hasError('pattern') && (f.birthYear.dirty || f.birthYear.touched)) {
+                    <mat-error>Tylko cyfry</mat-error>
+                }-->
+
+                    @if (f.birthYear.hasError('min') && (f.birthYear.dirty || f.birthYear.touched)) {
+                    <mat-error>≥ 1900</mat-error>
+                    }
+
+                    @if (f.birthYear.hasError('max') && (f.birthYear.dirty || f.birthYear.touched)) {
+                    <mat-error>≤ {{ maxYear }}</mat-error>
+                    }
+
+                </mat-form-field>
+            </div>
 
             <div class="two-col-row">
                 <mat-form-field appearance="outline" class="full-width">
                     <mat-label>Kategoria</mat-label>
                     <mat-select formControlName="category">
-                        <mat-option value="KP">KP</mat-option>
+                        <mat-option value="KT">KT</mat-option>
                         <mat-option value="GP">GP</mat-option>
                     </mat-select>
                 </mat-form-field>
@@ -132,4 +151,9 @@
                 }
             </mat-card-actions>
         </form>
+        @if (loading) {
+        <div class="loading-spinner">
+            <mat-progress-spinner mode="indeterminate" color="accent"></mat-progress-spinner>
+        </div>
+        }
     </mat-card>

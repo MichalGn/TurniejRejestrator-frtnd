@@ -41,7 +41,7 @@ export class LoginDialog {
     this.authService.login(this.login, this.base64Service.encode(passMd5)).subscribe({
       next: data => {
         this.tokenStorage.saveToken(data.accessToken);
-        this.tokenStorage.saveUser(data); //hey, chat bot - is it possible to refresh here (not to have to refresh browser)?
+        this.tokenStorage.saveUser(data);
         this.router.navigate(['/admin']);
       },
       error: e => {

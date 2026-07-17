@@ -9,8 +9,8 @@
 
 #sudo docker build -t turniejrejestrator-frtnd_image .
 
-#sudo docker save -o turniejrejestrator-frtnd-250726.tar turniejrejestrator-frtnd_image
-#sudo chmod 777 ./turniejrejestrator-frtnd_image-250726.tar 
+#sudo docker save -o turniejrejestrator-frtnd-251001a.tar turniejrejestrator-frtnd_image
+#sudo chmod 777 ./turniejrejestrator-frtnd_image-251001.tar 
 
 #NA SERWERZE
 #sudo docker load -i turniejrejestrator-frtnd_image-250726.tar 
@@ -26,7 +26,8 @@ RUN npm run build --prod
 
 # #stage 2  (serve app with nginx)
 FROM nginx:alpine
-COPY --from=node /app/dist/turniej-rejestrator-frtnd/browser /usr/share/nginx/html
+#COPY --from=node /app/dist/turniejrejestrator-frtnd/browser /usr/share/nginx/html
+COPY --from=node /app/dist/TurniejRejstrator-frtnd/browser/ /usr/share/nginx/html/
 
 # Ensure the env.template.js file is copied to the correct location
 ##COPY src/assets/env.template.js /usr/share/nginx/html/assets/env.template.js
@@ -36,5 +37,4 @@ COPY public/env.template.js /usr/share/nginx/html/assets/env.template.js
 #CMD ["/bin/sh",  "-c",  "envsubst < /usr/share/nginx/html/assets/env.template.js > /usr/share/nginx/html/assets/env.js && exec nginx -g 'daemon off;'"]
 CMD ["/bin/sh", "-c", "envsubst < /usr/share/nginx/html/env.template.js > /usr/share/nginx/html/env.js && exec nginx -g 'daemon off;'"]
 ##CMD ["/bin/sh", "-c", "envsubst < /usr/share/nginx/html/assets/env.template.js > /usr/share/nginx/html/env.js && exec nginx -g 'daemon off;'"]
-
 

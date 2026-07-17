@@ -8,9 +8,13 @@
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>NIP</mat-label>
       <input matInput formControlName="nip" />
-      @if (f.nip.touched && f.nip.hasError('required')) {
-        <mat-error>Podaj NIP</mat-error>
+      @if (f.nip.touched && f.nip.hasError('pattern')) {
+      <mat-error>NIP może zawierać maksymalnie 10 cyfr (bez myślników).</mat-error>
       }
+      <!-- @if (f.nip.touched && f.nip.hasError('required')) {
+
+        <mat-error>Podaj NIP</mat-error>
+      } -->
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width">

@@ -9,11 +9,9 @@ import { ConfirmationDialog } from './shared/dialogs/confirmation-dialog/confirm
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { LoginDialog } from './pages/club-register-page/login-dialog/login-dialog';
 import { CommonModule } from '@angular/common';
-import { UserData } from './_services/user/user-service';
 import { SelfuserDialog } from './shared/dialogs/selfuser-dialog/selfuser-dialog';
 import { GeneralSettingsService } from './_services/general-settings/general-settings-service';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map, startWith, take } from 'rxjs';
+
 
 @Component({
   selector: 'app-root',

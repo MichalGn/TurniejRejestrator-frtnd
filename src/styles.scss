@@ -75,3 +75,28 @@ html,body {
   color: #1565c0;        /* Material Blue 800 */
   margin: 0 0 1rem 0;    /* space below title */
 }
+
+
+/* Sekcja z dialogami */
+/* Make the dialog a flex column */
+.bill-dialog-fill .mat-mdc-dialog-container .mdc-dialog__surface {
+  height: 100%;                 /* respect the height from open() */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Let the middle area expand (no inner scrollbar cap) */
+.bill-dialog-fill .mat-mdc-dialog-content {
+  flex: 1 1 auto;               /* fill the available space */
+  max-height: none;             /* remove Material's inner cap */
+  overflow: auto;               /* scroll only if still needed */
+  /* if you want ZERO inner scrolling, use overflow: visible; */
+}
+
+/* Keep the buttons at the very bottom */
+.bill-dialog-fill .mat-mdc-dialog-actions {
+  margin-top: auto;             /* push actions to bottom */
+  padding: 16px 24px;           /* (optional) nicer spacing */
+}
+
+/* === */

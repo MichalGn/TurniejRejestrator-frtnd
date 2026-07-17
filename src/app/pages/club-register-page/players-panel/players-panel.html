@@ -1,5 +1,5 @@
 <div class="table-container">
-    <div class="table-scroll">
+    <div class="panel-scroll-x">
         <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 user-table">
 
             <ng-container matColumnDef="rowNumber">
@@ -17,6 +17,11 @@
             <ng-container matColumnDef="lastname">
                 <th mat-header-cell *matHeaderCellDef> Nazwisko </th>
                 <td mat-cell *matCellDef="let item"> {{ item.lastname }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="birthYear">
+                <th mat-header-cell *matHeaderCellDef> Rok urodzenia </th>
+                <td mat-cell *matCellDef="let item"> {{ item.birthYear }} </td>
             </ng-container>
 
             <ng-container matColumnDef="category">

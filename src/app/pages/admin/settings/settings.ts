@@ -18,13 +18,13 @@ export class Settings {
   settingsDef = [
     { acronym: 'title', label: 'Tytuł:', value: '' },
 
-    { acronym: 'kp_1g_0n', label: 'Opłata festiwalowa: KP - 1 gra - 0 noclegów [PLN]:', value: '' },
-    { acronym: 'kp_1g_1n', label: 'Opłata festiwalowa: KP - 1 gra - 1 nocleg [PLN]:', value: '' },
-    { acronym: 'kp_1g_2n', label: 'Opłata festiwalowa: KP - 1 gra - 2 noclegi [PLN]:', value: '' },
+    { acronym: 'kt_1g_0n', label: 'Opłata festiwalowa: KT - 1 gra - 0 noclegów [PLN]:', value: '' },
+    { acronym: 'kt_1g_1n', label: 'Opłata festiwalowa: KT - 1 gra - 1 nocleg [PLN]:', value: '' },
+    { acronym: 'kt_1g_2n', label: 'Opłata festiwalowa: KT - 1 gra - 2 noclegi [PLN]:', value: '' },
 
-    { acronym: 'kp_2g_0n', label: 'Opłata festiwalowa: KP - 2 gry - 0 noclegów [PLN]:', value: '' },
-    { acronym: 'kp_2g_1n', label: 'Opłata festiwalowa: KP - 2 gry - 1 nocleg [PLN]:', value: '' },
-    { acronym: 'kp_2g_2n', label: 'Opłata festiwalowa: KP - 2 gry - 2 noclegi [PLN]:', value: '' },
+    { acronym: 'kt_2g_0n', label: 'Opłata festiwalowa: KT - 2 gry - 0 noclegów [PLN]:', value: '' },
+    { acronym: 'kt_2g_1n', label: 'Opłata festiwalowa: KT - 2 gry - 1 nocleg [PLN]:', value: '' },
+    { acronym: 'kt_2g_2n', label: 'Opłata festiwalowa: KT - 2 gry - 2 noclegi [PLN]:', value: '' },
 
     { acronym: 'gp_1g_0n', label: 'Opłata festiwalowa: GP - 1 gra - 0 noclegów [PLN]:', value: '' },
     { acronym: 'gp_1g_1n', label: 'Opłata festiwalowa: GP - 1 gra - 1 nocleg [PLN]:', value: '' },
@@ -42,6 +42,22 @@ export class Settings {
 
     { acronym: 'dinner', label: 'Cena za obiad [PLN]:', value: '' },
     { acronym: 'supper', label: 'Cena za kolację [PLN]:', value: '' },
+
+    { acronym: 'sendEmails', label: 'Wysyłanie maili z potwierdzeniem:', value: 'tak' },
+    { acronym: 'ccEmails', label: 'Kopia maili do:', value: '' },
+
+    { acronym: 'bill_owner_line_1', label: 'Rachunek - wystawca, linia 1', value: '' },
+    { acronym: 'bill_owner_line_2', label: 'Rachunek - wystawca, linia 2', value: '' },
+    { acronym: 'bill_owner_line_3', label: 'Rachunek - wystawca, linia 3', value: '' },
+    { acronym: 'bill_owner_line_4', label: 'Rachunek - wystawca, linia 4', value: '' },
+    { acronym: 'bill_owner_line_5', label: 'Rachunek - wystawca, linia 5', value: '' },
+    { acronym: 'bill_number_prefix', label: 'Rachunek - prefix numeru', value: '' },
+    { acronym: 'bill_number_suffix', label: 'Rachunek - suffix numeru', value: '' },
+    { acronym: 'bill_default_payment_desc_line_1', label: 'Rachunek - opis usługi, linia 1', value: '' },
+    { acronym: 'bill_default_payment_desc_line_2', label: 'Rachunek - opis usługi, linia 2', value: '' },
+    { acronym: 'bill_default_payment_desc_line_3', label: 'Rachunek - opis usługi, linia 3', value: '' },
+    { acronym: 'bill_account_number', label: 'Rachunek - numer konta bankowego', value: '' },
+    { acronym: 'bill_account_transfer', label: 'Rachunek - opis treści przelewu', value: '' },
   ];
 
   dialog = inject(MatDialog);
@@ -77,17 +93,19 @@ export class Settings {
   }
 
   edit(item: any): void {
+    console.log("item:", item)
+    //hey chat bot - if item.value is boolean then open a dialog for true/false only (if available). Else run the code below
     const dialogRef = this.dialog.open(InputDialog, {
       data: { title: item.label, defaultValue: item.value },
     });
 
     dialogRef.afterClosed().subscribe((result: string) => {
-      if (result) {
+      //if (result) {
         this.service.update({ key1: item.acronym, value1: result }).subscribe(() => {
           console.log('Item updated:', result);
           this.findAll();
         });
-      }
+      //}
     });
   }
 }
