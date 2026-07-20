@@ -42,6 +42,7 @@ export interface PlayerData extends PersonData {
 }
 
 export interface IndividualRegisterData extends PersonData {
+  uuid?: string;
   birthYear: number | null;
   category: Category;
   games: Games;
@@ -97,8 +98,32 @@ export class RegistrationService {
     return this.http.post(`${API}/individual`, payload, httpOptions);
   }
 
+  findIndividualByUuid(uuid: string): Observable<IndividualRegisterData> {
+    return this.http.get<IndividualRegisterData>(`${API}/individual/${uuid}`, httpOptions);
+  }
+
+  updateIndividualByUuid(uuid: string, payload: IndividualRegisterData): Observable<unknown> {
+    return this.http.put(`${API}/individual/${uuid}`, payload, httpOptions);
+  }
+
+  removeIndividualByUuid(uuid: string): Observable<unknown> {
+    return this.http.delete(`${API}/individual/${uuid}`, httpOptions);
+  }
+
   submitClubRegistration(payload: ClubRegisterPayload): Observable<unknown> {
     return this.http.post(`${API}/club`, payload, httpOptions);
+  }
+
+  findClubByUuid(uuid: string): Observable<ClubRegisterPayload> {
+    return this.http.get<ClubRegisterPayload>(`${API}/club/${uuid}`, httpOptions);
+  }
+
+  updateClubByUuid(uuid: string, payload: ClubRegisterPayload): Observable<unknown> {
+    return this.http.put(`${API}/club/${uuid}`, payload, httpOptions);
+  }
+
+  removeClubByUuid(uuid: string): Observable<unknown> {
+    return this.http.delete(`${API}/club/${uuid}`, httpOptions);
   }
 
   readEmails(): Observable<unknown> {
@@ -137,6 +162,10 @@ export class RegistrationService {
 
   readPlayers(): Observable<unknown> {
     return this.http.get(`${API}/players`, httpOptions);
+  }
+
+  deleteAll(): Observable<any> {
+    return this.http.delete(`${API}/all`, httpOptions);
   }
 
 }

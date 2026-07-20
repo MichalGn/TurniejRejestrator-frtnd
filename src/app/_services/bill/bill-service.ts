@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
@@ -77,13 +77,19 @@ export class BillService {
   delete(billId: number): Observable<any> {
     return this.http.delete(`${API}/${billId}`, httpOptions);
   }
+
+  deleteAll(): Observable<any> {
+    return this.http.delete(`${API}/all`, httpOptions);
+  }
   
   readAll(): Observable<unknown> {
     return this.http.get(`${API}/all`, httpOptions);
   }
 
   count(): Observable<number> {
-    return this.http.get<number>(`${API}/count`, httpOptions);
+    return this.http
+      .get<{ billsCnt: number }>(`${API}/counts`, httpOptions)
+      .pipe(map(response => Number(response?.billsCnt ?? 0)));
   }
 
 }

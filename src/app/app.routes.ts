@@ -12,12 +12,15 @@ import { AllList } from './pages/admin/all/all-list/all-list';
 import { PlayerList } from './pages/admin/players/player-list/player-list';
 import { BillList } from './pages/admin/bills/bill-list/bill-list';
 import { CoachList } from './pages/admin/coaches/coach-list/coach-list';
+import { Panel } from './pages/admin/panel/panel';
 
 export const routes: Routes = [
     { path: '', pathMatch: 'full', redirectTo: 'main' },
     { path: 'main', component: MainPage },
     { path: 'individualRegister', component: IndividualRegisterPage },
+    { path: 'individualRegister/edit/:uuid', component: IndividualRegisterPage },
     { path: 'clubRegister', component: ClubRegisterPage },
+    { path: 'clubRegister/edit/:uuid', component: ClubRegisterPage },
     { path: 'admin', component: HomePage,  canActivate: [loginGuard], children: [
         { path: 'unverifiedRegistration', component: RegistrationList,  canActivate: [loginGuard], data: { status: RegistrationStatus.Unverified } },
         { path: 'verifiedRegistration', component: RegistrationList,  canActivate: [loginGuard], data: { status: RegistrationStatus.Verified } },
@@ -28,6 +31,7 @@ export const routes: Routes = [
         { path: 'bills', component: BillList,  canActivate: [loginGuard] },
         { path: 'users', component: UserList,  canActivate: [loginGuard] },
         { path: 'settings', component: Settings,  canActivate: [loginGuard] },
+        { path: 'panel', component: Panel,  canActivate: [loginGuard] },
     ]},
     // { path: '**', component: ClubRegisterPage },
     { path: '**', redirectTo: 'main' },

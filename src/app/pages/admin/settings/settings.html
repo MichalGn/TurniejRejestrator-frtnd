@@ -5,11 +5,11 @@
     <div class="settings-row">
       <span class="label">{{ item.label }}</span>
       <span class="value">{{ item.value }}</span>
-        <button mat-icon-button color="primary" (click)="edit(item)"> <mat-icon>edit</mat-icon> </button>
+      <button mat-icon-button color="primary" class="edit-button" (click)="edit(item)" aria-label="Edytuj ustawienie">
+        <mat-icon>edit</mat-icon>
+      </button>
     </div>
   } @empty {
-    <div class="settings-row">Brak ustawień</div>
+    <div class="settings-row empty-row">Brak ustawień</div>
   }
 </div>
-
-

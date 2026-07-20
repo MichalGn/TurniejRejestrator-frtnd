@@ -1,7 +1,7 @@
 .dialog-form {
   display: flex;
   flex-direction: column;
-  gap:10x;
+  gap: 10px;
   width: 100%;
 }
 
@@ -38,3 +38,18 @@ mat-dialog-content {
 //     text-align: center;
 // }
 
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+mat-dialog-content {
+  min-width: 640px;
+}
+
+@media (max-width: 760px) {
+  mat-dialog-content {
+    min-width: 0;
+  }
+}

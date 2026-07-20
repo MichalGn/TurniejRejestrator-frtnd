@@ -27,6 +27,16 @@
   opacity: .5;
 }
 
+.nav-title-with-badge {
+  display: inline-block;
+  overflow: visible;
+}
+
+:host ::ng-deep .nav-title-with-badge .mat-badge-content {
+  top: -6px;
+  right: -18px;
+}
+
 @media (max-width: 900px) {
   .left-nav { border-right: none; }
 }

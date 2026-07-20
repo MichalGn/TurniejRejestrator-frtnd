@@ -53,7 +53,9 @@
       <a mat-list-item routerLink="/admin/bills" style="margin-top: 20px;" routerLinkActive="mdc-list-item--activated"
         [routerLinkActiveOptions]="{ exact: true }" (click)="isHandset && drawer.close()">
         <mat-icon matListItemIcon>receipt_long</mat-icon>
-        <span matListItemTitle>Rachunki</span>
+        <span matListItemTitle matBadge="{{billCnt}}" matBadgeOverlap="false"
+          matBadgePosition="below after" matBadgeSize="large" class="badge-neutral"
+          [matBadgeHidden]="!(billCnt > 0)">Rachunki</span>
       </a>
     </mat-nav-list>
 
@@ -71,6 +73,12 @@
         [routerLinkActiveOptions]="{ exact: true }" (click)="isHandset && drawer.close()">
         <mat-icon matListItemIcon>settings</mat-icon>
         <span matListItemTitle>Ustawienia</span>
+      </a>
+
+      <a mat-list-item routerLink="/admin/panel" routerLinkActive="mdc-list-item--activated"
+        [routerLinkActiveOptions]="{ exact: true }" (click)="isHandset && drawer.close()">
+        <mat-icon matListItemIcon>admin_panel_settings</mat-icon>
+        <span matListItemTitle>Panel administratora</span>
       </a>
     </mat-nav-list>
   </mat-sidenav>

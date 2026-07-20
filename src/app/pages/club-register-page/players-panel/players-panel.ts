@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { MatCard } from "@angular/material/card";
 import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from '@angular/material/select';
@@ -23,10 +23,11 @@ export type PlayerRow = PlayerData & { fee: number };
   templateUrl: './players-panel.html',
   styleUrl: './players-panel.scss'
 })
-export class PlayersPanel {
+export class PlayersPanel implements OnChanges {
   @Output() countChange = new EventEmitter<number>();
   @Output() playersPrice = new EventEmitter<number>();
   @Output() playersChange = new EventEmitter<PlayerRow[]>();
+  @Input() initialRows: PlayerRow[] | null = null;
 
   displayedColumns: string[] = ['rowNumber', 'firstname', 'lastname', 'birthYear', 'category', 'games', 'supperFri', 'nightFriSat', 'dinnerSat', 'supperSat', 'nightSatSun', 'dinnerSun', 'fee', 'actions'];
 
@@ -36,8 +37,17 @@ export class PlayersPanel {
   readonly dialog = inject(MatDialog);
   private priceService = inject(PriceService);
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['initialRows'] && this.initialRows) {
+      this.dataSource.data = this.initialRows.map(row => ({ ...row, fee: row.fee ?? this.computeFee(row) }));
+      this.emit();
+    }
+  }
+
   openDialog(): void {
     const dialogRef = this.dialog.open(PlayerDialog, {
+      width: '720px',
+      maxWidth: '95vw',
       disableClose: true,
       data: {
         firstname: '',
@@ -62,6 +72,8 @@ export class PlayersPanel {
 
   editUser(item: PlayerRow): void {
     const dialogRef = this.dialog.open(PlayerDialog, {
+      width: '720px',
+      maxWidth: '95vw',
       disableClose: true,
       data: { edit: true, ...item },   // pass current row incl. id
     });

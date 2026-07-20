@@ -18,6 +18,7 @@ import { SnackbarService } from '../../_services/shared/snackbar/snackbar';
 import { distinctUntilChanged } from 'rxjs/operators';
 import { AccomodationAndMeal } from "../../shared/accomodation-and-meal/accomodation-and-meal";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { ActivatedRoute } from '@angular/router';
 
 
 @Component({
@@ -39,12 +40,17 @@ export class IndividualRegisterPage implements OnInit {
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
   private priceService = inject(PriceService);
-  private registrationService = inject(RegistrationService)
+  private registrationService = inject(RegistrationService);
+  private route = inject(ActivatedRoute);
   loading = false;
   private snackbar = inject(SnackbarService);
   emailExists: boolean = false;
   private existingEmailsSet = new Set<string>();
   wasSent = false;
+  wasRemoved = false;
+  editMode = false;
+  registrationUuid: string | null = null;
+  private originalEmail: string | null = null;
   maxYear = new Date().getFullYear();
 
   /** The reactive form model */
@@ -74,6 +80,25 @@ export class IndividualRegisterPage implements OnInit {
   totalPrice = 0;
 
   ngOnInit(): void {
+    this.registrationUuid = this.route.snapshot.paramMap.get('uuid');
+    this.editMode = !!this.registrationUuid;
+
+    this.loadExistingEmails();
+
+    if (this.registrationUuid) {
+      this.loadRegistrationForEdit(this.registrationUuid);
+    }
+
+    // Initial calculation
+    this.recalcPrice();
+
+    // Recalculate once for any change in any field
+    this.form.valueChanges
+      .pipe(debounceTime(120), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.recalcPrice());
+  }
+
+  private loadExistingEmails(): void {
     this.loading = true;
     this.registrationService.readEmails().subscribe({
       next: (response: any) => {
@@ -87,9 +112,11 @@ export class IndividualRegisterPage implements OnInit {
         // subscribe to email changes once we have the set
         this.f.email.valueChanges
           .pipe(debounceTime(200), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-          .subscribe(email => {  //hey chat bot -  why the same works here??????????????
+          .subscribe(email => {
             const val = (email ?? '').toString().trim().toLowerCase();
-            this.emailExists = !!val && this.existingEmailsSet.has(val);
+            this.emailExists = !!val
+              && this.existingEmailsSet.has(val)
+              && val !== this.originalEmail;
           });
       },
       error: (err) => {
@@ -101,13 +128,40 @@ export class IndividualRegisterPage implements OnInit {
         this.loading = false;
       },
     });
-    // Initial calculation
-    this.recalcPrice();
+  }
 
-    // Recalculate once for any change in any field
-    this.form.valueChanges
-      .pipe(debounceTime(120), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.recalcPrice());
+  private loadRegistrationForEdit(uuid: string): void {
+    this.loading = true;
+    this.registrationService.findIndividualByUuid(uuid).subscribe({
+      next: (data: IndividualRegisterData) => {
+        this.originalEmail = (data.email ?? '').trim().toLowerCase();
+        this.form.patchValue({
+          firstname: data.firstname ?? '',
+          lastname: data.lastname ?? '',
+          birthYear: data.birthYear ?? null,
+          gender: data.gender ?? null,
+          category: data.category ?? null,
+          games: data.games ?? null,
+          nightFriSat: !!data.nightFriSat,
+          supperFri: !!data.supperFri,
+          dinnerSat: !!data.dinnerSat,
+          nightSatSun: !!data.nightSatSun,
+          supperSat: !!data.supperSat,
+          dinnerSun: !!data.dinnerSun,
+          city: data.city ?? '',
+          comment: data.comment ?? '',
+          email: data.email ?? '',
+          repeatEmail: data.repeatEmail ?? data.email ?? '',
+        });
+        this.recalcPrice();
+      },
+      error: err => {
+        this.snackbar.showError('Nie znaleziono zgłoszenia do edycji', err);
+      },
+      complete: () => {
+        this.loading = false;
+      }
+    });
   }
 
   get f() { return this.form.controls; } // convenience in template
@@ -126,21 +180,61 @@ export class IndividualRegisterPage implements OnInit {
     console.log('Submitting:', payload);
 
     this.loading = true;
-    this.registrationService.individualRegister(payload).subscribe({
-      next: (data: any) => {
-        this.snackbar.showSuccess(`Zgłoszenie przyjęte, czeka na weryfikację.`);
+    const request$ = this.editMode && this.registrationUuid
+      ? this.registrationService.updateIndividualByUuid(this.registrationUuid, payload)
+      : this.registrationService.individualRegister(payload);
+
+    request$.subscribe({
+      next: () => {
+        this.snackbar.showSuccess(
+          this.editMode
+            ? 'Zgłoszenie zostało zaktualizowane.'
+            : 'Zgłoszenie przyjęte, czeka na weryfikację.'
+        );
       },
       error: e => {
         this.loading = false;
-        this.snackbar.showError('Zgłoszenie indywidualne zakończne niepowodzeniem', e);
+        this.snackbar.showError(
+          this.editMode
+            ? 'Aktualizacja zgłoszenia zakończona niepowodzeniem'
+            : 'Zgłoszenie indywidualne zakończne niepowodzeniem',
+          e
+        );
       },
       complete: () => {
         this.loading = false;
         this.wasSent = true;
-        //this.resetForm();
       },
     });
 
+  }
+
+  removeRegistration(): void {
+    if (!this.editMode || !this.registrationUuid || this.loading || this.wasSent) {
+      return;
+    }
+
+    const confirmed = window.confirm('Czy na pewno chcesz usunąć to zgłoszenie?');
+    if (!confirmed) {
+      return;
+    }
+
+    this.loading = true;
+    this.registrationService.removeIndividualByUuid(this.registrationUuid).subscribe({
+      next: () => {
+        this.wasRemoved = true;
+        this.wasSent = true;
+        this.form.disable();
+        this.snackbar.showSuccess('Zgłoszenie zostało usunięte.');
+      },
+      error: e => {
+        this.loading = false;
+        this.snackbar.showError('Usunięcie zgłoszenia zakończone niepowodzeniem', e);
+      },
+      complete: () => {
+        this.loading = false;
+      },
+    });
   }
 
   private recalcPrice(): void {

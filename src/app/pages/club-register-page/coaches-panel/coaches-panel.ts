@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { SnackbarService } from '../../../_services/shared/snackbar/snackbar';
 import { MatIconModule } from "@angular/material/icon";
@@ -19,10 +19,11 @@ export type CoachRow = PersonData & { fee: number };
   templateUrl: './coaches-panel.html',
   styleUrl: './coaches-panel.scss'
 })
-export class CoachesPanel {
+export class CoachesPanel implements OnChanges {
   @Output() countChange = new EventEmitter<number>();
   @Output() coachesPrice = new EventEmitter<number>();
   @Output() coachesChange = new EventEmitter<CoachRow[]>();
+  @Input() initialRows: CoachRow[] | null = null;
 
   displayedColumns: string[] = ['rowNumber', 'firstname', 'lastname', 'supperFri', 'nightFriSat', 'dinnerSat', 'supperSat', 'nightSatSun', 'dinnerSun', 'fee', 'actions'];
 
@@ -32,8 +33,17 @@ export class CoachesPanel {
   readonly dialog = inject(MatDialog);
   private priceService = inject(PriceService);
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['initialRows'] && this.initialRows) {
+      this.dataSource.data = this.initialRows.map(row => ({ ...row, fee: row.fee ?? this.computeFee(row) }));
+      this.emit();
+    }
+  }
+
   openDialog(): void {
     const dialogRef = this.dialog.open(CoachDialog, {
+      width: '720px',
+      maxWidth: '95vw',
       disableClose: true,
       data: {
         firstname: '',
@@ -58,6 +68,8 @@ export class CoachesPanel {
 
   editUser(item: CoachRow): void {
     const dialogRef = this.dialog.open(CoachDialog, {
+      width: '720px',
+      maxWidth: '95vw',
       disableClose: true,
       data: { edit: true, ...item },   // pass current row incl. id
     });

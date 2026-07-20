@@ -20,6 +20,7 @@ import { MatBadgeModule } from '@angular/material/badge';
 import { ContactPanel } from "./contact-panel/contact-panel";
 import { CommentPanel } from "./comment-panel/comment-panel";
 import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 
 @Component({
@@ -38,12 +39,19 @@ export class ClubRegisterPage {
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
   private priceService = inject(PriceService);
-  private registrationService = inject(RegistrationService)
+  private registrationService = inject(RegistrationService);
+  private route = inject(ActivatedRoute);
   loading = false;
   private snackbar = inject(SnackbarService);
   coachesRows: CoachRow[] = [];
   playersRows: PlayerRow[] = [];
+  initialCoachesRows: CoachRow[] | null = null;
+  initialPlayersRows: PlayerRow[] | null = null;
   wasSent = false;
+  wasRemoved = false;
+  editMode = false;
+  registrationUuid: string | null = null;
+  private originalEmail: string | null = null;
   totalPrice = 0;
   coachesCount = 0;
   playersCount = 0;
@@ -77,6 +85,9 @@ export class ClubRegisterPage {
   get commentGroup(): FormGroup { return this.form.get('comment') as FormGroup; }
 
   ngOnInit(): void {
+    this.registrationUuid = this.route.snapshot.paramMap.get('uuid');
+    this.editMode = !!this.registrationUuid;
+
     // Load already-used emails
     this.registrationService.readEmails().subscribe({
       next: (resp: any) => {
@@ -98,8 +109,46 @@ export class ClubRegisterPage {
       .pipe(debounceTime(200), distinctUntilChanged())
       .subscribe(v => {
         const val = (v ?? '').toString().trim().toLowerCase();
-        this.emailExists = !!val && this.existingEmailsSet.has(val);
+        this.emailExists = !!val && this.existingEmailsSet.has(val) && val !== this.originalEmail;
       });
+
+    if (this.registrationUuid) {
+      this.loadRegistrationForEdit(this.registrationUuid);
+    }
+  }
+
+  private loadRegistrationForEdit(uuid: string): void {
+    this.loading = true;
+    this.registrationService.findClubByUuid(uuid).subscribe({
+      next: (data: ClubRegisterPayload) => {
+        this.originalEmail = (data.contact?.email ?? '').trim().toLowerCase();
+        this.clubGroup.patchValue(data.club ?? {});
+        this.contactGroup.patchValue({
+          ...(data.contact ?? {}),
+          repeatEmail: data.contact?.repeatEmail ?? data.contact?.email ?? ''
+        });
+        this.commentGroup.patchValue({ comment: data.comment ?? '' });
+
+        this.coachesRows = (data.coaches ?? []) as CoachRow[];
+        this.playersRows = (data.players ?? []) as PlayerRow[];
+        this.initialCoachesRows = [...this.coachesRows];
+        this.initialPlayersRows = [...this.playersRows];
+
+        this.coachesCount = this.coachesRows.length;
+        this.playersCount = this.playersRows.length;
+        this.coachesTotalPrice = this.coachesRows.reduce((sum, row) => sum + (row.fee ?? 0), 0);
+        this.playersTotalPrice = this.playersRows.reduce((sum, row) => sum + (row.fee ?? 0), 0);
+      },
+      error: e => {
+        this.wasRemoved = true;
+        this.wasSent = true;
+        this.form.disable();
+        this.snackbar.showError('Nie znaleziono zgłoszenia do edycji albo zgłoszenie jest usunięte.', e);
+      },
+      complete: () => {
+        this.loading = false;
+      },
+    });
   }
 
   submit() {
@@ -155,11 +204,24 @@ console.log("abc, this.playersRows:", this.playersRows)
 
     console.log('Submitting:', payload);
     this.loading = true;
-    this.registrationService.submitClubRegistration(payload).subscribe({
-      next: () => this.snackbar.showSuccess('Zgłoszenie przyjęte, czeka na weryfikację.'),
+    const request$ = this.editMode && this.registrationUuid
+      ? this.registrationService.updateClubByUuid(this.registrationUuid, payload)
+      : this.registrationService.submitClubRegistration(payload);
+
+    request$.subscribe({
+      next: () => this.snackbar.showSuccess(
+        this.editMode
+          ? 'Zgłoszenie grupowe zostało zaktualizowane.'
+          : 'Zgłoszenie przyjęte, czeka na weryfikację.'
+      ),
       error: e => {
         this.loading = false;
-        this.snackbar.showError('Zgłoszenie grupowe zakończne niepowodzeniem', e);
+        this.snackbar.showError(
+          this.editMode
+            ? 'Aktualizacja zgłoszenia grupowego zakończona niepowodzeniem'
+            : 'Zgłoszenie grupowe zakończne niepowodzeniem',
+          e
+        );
       },
       complete: () => {
         this.loading = false;
@@ -170,6 +232,34 @@ console.log("abc, this.playersRows:", this.playersRows)
 
 
 
+  removeRegistration(): void {
+    if (!this.editMode || !this.registrationUuid || this.loading || this.wasSent) {
+      return;
+    }
+
+    const confirmed = window.confirm('Czy na pewno chcesz usunąć to zgłoszenie grupowe?');
+    if (!confirmed) {
+      return;
+    }
+
+    this.loading = true;
+    this.registrationService.removeClubByUuid(this.registrationUuid).subscribe({
+      next: () => {
+        this.wasRemoved = true;
+        this.wasSent = true;
+        this.form.disable();
+        this.snackbar.showSuccess('Zgłoszenie grupowe zostało usunięte.');
+      },
+      error: e => {
+        this.loading = false;
+        this.snackbar.showError('Usunięcie zgłoszenia grupowego zakończone niepowodzeniem', e);
+      },
+      complete: () => {
+        this.loading = false;
+      },
+    });
+  }
+
   /** Validator: mark email as taken if it exists in the server set */
   private emailTakenValidator(): ValidatorFn {
     return (ctrl: AbstractControl): ValidationErrors | null => {
@@ -177,7 +267,7 @@ console.log("abc, this.playersRows:", this.playersRows)
       if (!v) return null;                             // empty => let required/email validators handle it
       // Optional: don't show "taken" while it's not a syntactically valid email
       if (!/^\S+@\S+\.\S+$/.test(v)) return null;
-      return this.existingEmailsSet.has(v) ? { emailTaken: true } : null;
+      return this.existingEmailsSet.has(v) && v !== this.originalEmail ? { emailTaken: true } : null;
     };
   }
 }

@@ -4,7 +4,7 @@
     <!-- Centered card -->
     <mat-card class="center-card">
         <!-- Title -->
-        <h2 class="form-title">Rejestracja indywidualna</h2>
+        <h2 class="form-title">{{ editMode ? 'Edycja zgłoszenia indywidualnego' : 'Rejestracja indywidualna' }}</h2>
         <!-- <h3 class="form-subtitle"></h3> -->
 
         <form class="club-form" [formGroup]="form" (ngSubmit)="submit()">
@@ -108,7 +108,7 @@
             <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Uwagi / komentarz (opcjonalnie)</mat-label>
                 <!-- placeholder="Np. preferencje noclegowe, uwagi organizacyjne…" -->
-                <textarea matInput formControlName="comment" rows="3" maxlength="500">
+                <textarea matInput formControlName="comment" rows="2" maxlength="500">
                 </textarea>
                 <mat-hint [align]="'end'">{{ f.comment.value.length }}/500</mat-hint>
                 @if(f.comment.touched && f.comment.hasError('maxlength')) {
@@ -139,14 +139,24 @@
             }
             <mat-card-actions class="actions-center">
                 @if (!wasSent) {
-                <button mat-raised-button color="warn" class="cta-btn full" type="submit"
-                    [disabled]="form.invalid || emailExists || wasSent">
-                    Wyślij zgłoszenie
-                </button>
+                <div class="edit-actions">
+                    <button mat-raised-button color="warn" class="cta-btn" type="submit"
+                        [disabled]="form.invalid || emailExists || wasSent || loading">
+                        {{ editMode ? 'Zapisz zmiany' : 'Wyślij zgłoszenie' }}
+                    </button>
+
+                    @if (editMode) {
+                    <button mat-stroked-button color="warn" class="delete-registration-btn" type="button"
+                        [disabled]="loading || wasSent" (click)="removeRegistration()">
+                        <mat-icon>delete</mat-icon>
+                        Usuń zgłoszenie
+                    </button>
+                    }
+                </div>
                 } @else {
                 <div class="success-banner" role="status" aria-live="polite">
-                    <mat-icon>check_circle</mat-icon>
-                    <span>Dziękujemy. Zgłoszenie zostało wysłane.</span>
+                    <mat-icon>{{ wasRemoved ? 'delete' : 'check_circle' }}</mat-icon>
+                    <span>{{ wasRemoved ? 'Zgłoszenie zostało usunięte.' : (editMode ? 'Zmiany zostały zapisane.' : 'Dziękujemy. Zgłoszenie zostało wysłane.') }}</span>
                 </div>
                 }
             </mat-card-actions>

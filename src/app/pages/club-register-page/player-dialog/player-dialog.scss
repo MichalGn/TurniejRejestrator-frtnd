@@ -1,7 +1,7 @@
 .dialog-form {
   display: flex;
   flex-direction: column;
-  gap:10x;
+  gap: 10px;
   width: 100%;
 }
 
@@ -10,7 +10,7 @@
 }
 
 ::ng-deep .mat-dialog-container {
-  max-height: 95vh;
+  max-height: 90vh;
   overflow: hidden;
   border-radius: 16px;
 }
@@ -19,4 +19,19 @@ mat-dialog-content {
   overflow: auto;
   max-height: 80vh;
   height: 650px;
+}
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+mat-dialog-content {
+  min-width: 640px;
+}
+
+@media (max-width: 760px) {
+  mat-dialog-content {
+    min-width: 0;
+  }
 }

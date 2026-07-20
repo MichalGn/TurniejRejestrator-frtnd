@@ -4,13 +4,14 @@
     width: 100%;
     display: flex;
     justify-content: center; // center horizontally
-    align-items: center; // center vertically
+    align-items: flex-start; // keep the form visible from the top
     background-color: #f5f5f5; // optional, soft background
+    overflow: hidden;
 }
 
 .center-card {
-    padding: 24px;
-    width: 600px;
+    padding: 12px 24px 14px;
+    width: min(720px, calc(100vw - 32px));
     text-align: center;
 }
 
@@ -23,7 +24,7 @@
   font-family: 'Roboto', sans-serif; // Or any other font you prefer
   font-size: 20px;
   font-weight: normal; //600; // Bold
-  margin-bottom: 20px;
+  margin: 0 0 10px;
   text-transform: uppercase; // Optional
   color: var(--mat-sys-on-surface); // Uses theme text color
   text-align: center;
@@ -48,7 +49,7 @@
 //   grid-template-columns: repeat(2, minmax(0, 1fr));
 //   gap: 12px 24px;
 //   align-items: center;
-//   margin-bottom: 10px;
+//   margin-bottom: 4px;
 // }
 
 // /* make toggles stretch nicely in their cells */
@@ -87,7 +88,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 12px 0 16px;
+  margin: 8px 0 10px;
   padding: 10px 12px;
   border-radius: 10px;
   font-weight: 600;
@@ -110,8 +111,8 @@
 
 /* --- submit button --- */
 .cta-btn {
-  height: 56px;
-  padding: 0 28px;
+  height: 48px;
+  padding: 0 24px;
   font-size: 1.05rem;
   border-radius: 12px;
   letter-spacing: .02em;
@@ -129,7 +130,7 @@
     opacity: .55;
     cursor: not-allowed;
   }
-  margin-bottom: 10px;
+  margin-bottom: 4px;
 }
 
 .cta-btn.full { width: 100%; }
@@ -137,7 +138,7 @@
 .two-col-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px; // space between the fields
+  gap: 12px; // space between the fields
 
   // make fields fill their grid cell
   mat-form-field {
@@ -181,4 +182,42 @@
   font-size: 26px;
   width: 26px;
   height: 26px;
+}
+
+/* Compact first registration page so it fits on one screen better */
+:host ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  min-height: 0;
+  height: 16px;
+}
+
+:host ::ng-deep .mat-mdc-text-field-wrapper {
+  min-height: 52px;
+}
+
+:host ::ng-deep .mat-mdc-form-field-infix {
+  min-height: 52px;
+  padding-top: 14px;
+  padding-bottom: 8px;
+}
+
+:host ::ng-deep textarea.mat-mdc-input-element {
+  min-height: 42px;
+}
+
+.edit-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.delete-registration-btn {
+  width: 100%;
+  height: 42px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.delete-registration-btn mat-icon {
+  margin-right: 6px;
 }
