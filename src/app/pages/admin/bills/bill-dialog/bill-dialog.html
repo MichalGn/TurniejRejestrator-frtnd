@@ -17,8 +17,17 @@
 
             <div class="two-col-row-33">
                 <mat-form-field class="form-field full-width" appearance="outline">
-                    <mat-label>Nip</mat-label>
-                    <input matInput formControlName="nip" />
+                    <mat-label>NIP</mat-label>
+                    <input matInput formControlName="nip" inputmode="numeric" maxlength="10" />
+                    <button
+                        mat-icon-button
+                        matSuffix
+                        type="button"
+                        matTooltip="Pobierz dane z GUS"
+                        [disabled]="!canLoadFromGus"
+                        (click)="loadFromGus()">
+                        <mat-icon>{{ gusLoading ? 'hourglass_top' : 'manage_search' }}</mat-icon>
+                    </button>
                 </mat-form-field>
 
                 <mat-slide-toggle formControlName="autoNumber" [disabled]="billId != null">

@@ -15,7 +15,16 @@
       <div class="two-col-row">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>NIP</mat-label>
-          <input matInput formControlName="nip" />
+          <input matInput formControlName="nip" inputmode="numeric" maxlength="10" />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            matTooltip="Pobierz dane z GUS"
+            [disabled]="!canLoadFromGus"
+            (click)="loadFromGus()">
+            <mat-icon>{{ gusLoading ? 'hourglass_top' : 'manage_search' }}</mat-icon>
+          </button>
           @if (f.nip.touched && f.nip.hasError('pattern')) {
             <mat-error>NIP może zawierać maksymalnie 10 cyfr (bez myślników).</mat-error>
           }

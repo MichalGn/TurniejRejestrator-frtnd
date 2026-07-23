@@ -13,6 +13,9 @@ import { SnackbarService } from '../../../../_services/shared/snackbar/snackbar'
 
 import { GeneralSettingsStorageService } from '../../../../_services/general-settings/general-settings-storage-service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { GusCompany, GusService } from '../../../../_services/gus/gus-service';
 import { RegistrationService, RegistrationSummary } from '../../../../_services/shared/registration/registration-service';
 import { finalize, Subscription, take } from 'rxjs';
 import { TokenStorageService } from '../../../../_services/auth/token-storage';
@@ -39,7 +42,9 @@ export interface BillDialogParams {
     MatSelectModule,
     MatOptionModule,
     MatCheckboxModule,
-    MatSlideToggleModule
+    MatSlideToggleModule,
+    MatIconModule,
+    MatTooltipModule
   ],
   templateUrl: './bill-dialog.html',
   styleUrl: './bill-dialog.scss'
@@ -59,6 +64,7 @@ export class BillDialog {
   readonly tokenStorageService = inject(TokenStorageService);
   readonly service = inject(BillService);
   readonly snackbar = inject(SnackbarService);
+  readonly gusService = inject(GusService);
 
   // Mode / UI texts
   readonly edit = this.billId != undefined; //!!this.data?.billnumber; // adjust condition to your model
@@ -79,6 +85,7 @@ export class BillDialog {
   private nf = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   loading = false;
+  gusLoading = false;
   billFullNumber = '';
 
   form = new FormGroup({
@@ -117,6 +124,52 @@ export class BillDialog {
 
 
   });
+
+
+  get canLoadFromGus(): boolean {
+    return this.normalizedNip.length === 10 && !this.gusLoading;
+  }
+
+  loadFromGus(): void {
+    const nip = this.normalizedNip;
+    if (nip.length !== 10) {
+      this.form.get('nip')?.markAsTouched();
+      this.snackbar.showWarning('Wpisz 10-cyfrowy NIP.');
+      return;
+    }
+
+    this.gusLoading = true;
+    this.gusService.findByNip(nip)
+      .pipe(finalize(() => this.gusLoading = false), take(1))
+      .subscribe({
+        next: company => {
+          this.form.patchValue({
+            nip: company.nip,
+            purchaser: this.buildPurchaserFromGus(company),
+            suffixPdfName: company.city || this.form.get('suffixPdfName')?.value || ''
+          });
+          this.snackbar.showSuccess('Dane nabywcy pobrano z GUS.');
+        },
+        error: error => {
+          const message = error?.error?.error
+            ?? (error?.status === 404
+              ? 'Nie znaleziono podmiotu o podanym NIP.'
+              : 'Nie udało się pobrać danych z GUS.');
+          this.snackbar.showError(message);
+        }
+      });
+  }
+
+  private get normalizedNip(): string {
+    return String(this.form.get('nip')?.value ?? '').replace(/\D/g, '');
+  }
+
+  private buildPurchaserFromGus(company: GusCompany): string {
+    const address = [company.streetNo, [company.zipCode, company.city].filter(Boolean).join(' ')]
+      .filter(Boolean)
+      .join(', ');
+    return [company.name, address].filter(Boolean).join(', ');
+  }
 
   ngOnInit(): void {
     this.setupSumWatcher(); 
