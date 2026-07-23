@@ -14,7 +14,9 @@ import '../../../../../../public/fonts/Roboto-Regular-normal.js';
 import '../../../../../../public/fonts/Roboto-Bold-normal.js';
 import '../../../../../../public/fonts/Roboto-Italic-normal.js';
 import { GeneralSettingsService } from '../../../../_services/general-settings/general-settings-service';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { InputDialog } from '../../../../shared/dialogs/input-dialog/input-dialog';
 
 
 @Component({
@@ -33,6 +35,7 @@ export class AllList implements OnInit {
   private snackbar = inject(SnackbarService);
   displayedColumns: string[] = ['rowNumber', 'clubName', 'lastname', 'firstname', 'gender', 'birthYear', 'category', 'games', 'supper_fri', 'night_fri_sat', 'dinner_sat', 'supper_sat', 'night_sat_sun', 'dinner_sun', 'price_pln'];
   private generalSettingsService = inject(GeneralSettingsService);
+  private dialog = inject(MatDialog);
 
   pdfTitle = '';          // title shown in the PDF header
 
@@ -45,7 +48,7 @@ export class AllList implements OnInit {
         case 'clubName': return row.clubName ?? '';
         case 'lastname': return row.playerSpec?.personSpec?.lastname ?? '';
         case 'firstname': return row.playerSpec?.personSpec?.firstname ?? '';
-        case 'gender': return this.getRoom(row.playerSpec?.personSpec?.gender ?? '').toLowerCase();
+        case 'gender': return this.getRoom(row, row.playerSpec?.personSpec?.gender ?? '').toLowerCase();
         case 'birthYear': return Number(row.playerSpec?.birthYear) || 0;
         case 'category': return row.playerSpec?.category ?? '';
         case 'games': return Number(row.playerSpec?.games) || 0;
@@ -69,7 +72,7 @@ export class AllList implements OnInit {
       const flat = [
         row.clubName,
         p.lastname, p.firstname,
-        this.getRoom(p.gender),                 // pokój as text
+        this.getRoom(row, p.gender),            // pokój as text
         row.playerSpec?.birthYear,
         row.playerSpec?.category,
         row.playerSpec?.games,
@@ -183,12 +186,26 @@ export class AllList implements OnInit {
   //   return ordered.length - idx;
   // }
 
-  getRoom(gender: string): string {
+  getRoom(row: any, gender: string): string {
+    const registrationType = (
+      row?.registrationType
+      ?? row?.registration_type
+      ?? row?.playerSpec?.registrationType
+      ?? row?.playerSpec?.registration_type
+      ?? ''
+    ).toString().toUpperCase();
+
+    // The /register/all response currently does not always expose registrationType.
+    // In family registrations the room is shared and gender is therefore empty.
+    if (registrationType === 'FAMILY' || !gender) {
+      return 'rodzinny';
+    }
+
     switch (gender) {
-      case 'm': return "męski";
-      case 'f': return "damski";
-      case 's': return "jednoosobowy";
-      default: return "?";
+      case 'm': return 'męski';
+      case 'f': return 'damski';
+      case 's': return 'jednoosobowy';
+      default: return '—';
     }
   }
 
@@ -211,6 +228,130 @@ export class AllList implements OnInit {
     return this.rows.reduce((s, r) => s + (Number(r.playerSpec?.personSpec?.price) || 0), 0);
   }
 
+  handleCouponRequest(type: string): void {
+    const config = this.getCouponConfig(type);
+    if (!config) {
+      this.snackbar.showError('Nieznany rodzaj kuponu.');
+      return;
+    }
+
+    const dialogRef = this.dialog.open(InputDialog, {
+      width: '420px',
+      data: {
+        title: 'Ile wydrukować kuponów?',
+        defaultValue: String(config.defaultCount),
+        inputType: 'number'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((value: string | number | undefined) => {
+      if (value === undefined || value === null || value === '') return;
+
+      const count = Number(value);
+      if (!Number.isInteger(count) || count <= 0 || count > 1000) {
+        this.snackbar.showWarning('Podaj liczbę całkowitą od 1 do 1000.');
+        return;
+      }
+
+      forkJoin({
+        title: this.generalSettingsService.findByKey1('coupon_title'),
+        date: this.generalSettingsService.findByKey1(config.dateSettingKey)
+      }).subscribe({
+        next: settings => {
+          const couponTitle = this.settingValue(settings.title);
+          const couponDate = this.settingValue(settings.date);
+
+          if (!couponTitle || !couponDate) {
+            this.snackbar.showWarning('Uzupełnij tytuł i daty kuponów w Ustawieniach.');
+            return;
+          }
+
+          this.generateCouponsPdf(count, couponTitle, config.meal, config.day, couponDate);
+        },
+        error: () => this.snackbar.showError('Nie udało się pobrać ustawień kuponów.')
+      });
+    });
+  }
+
+  private getCouponConfig(type: string): { defaultCount: number; meal: string; day: string; dateSettingKey: string } | null {
+    switch (type) {
+      case 'SUPPER_FRIDAY':
+        return { defaultCount: this.cntSupperFri, meal: 'KOLACJA', day: 'PIĄTEK', dateSettingKey: 'coupon_date_friday' };
+      case 'DINNER_SATURDAY':
+        return { defaultCount: this.cntDinnerSat, meal: 'OBIAD', day: 'SOBOTA', dateSettingKey: 'coupon_date_saturday' };
+      case 'SUPPER_SATURDAY':
+        return { defaultCount: this.cntSupperSat, meal: 'KOLACJA', day: 'SOBOTA', dateSettingKey: 'coupon_date_saturday' };
+      case 'DINNER_SUNDAY':
+        return { defaultCount: this.cntDinnerSun, meal: 'OBIAD', day: 'NIEDZIELA', dateSettingKey: 'coupon_date_sunday' };
+      default:
+        return null;
+    }
+  }
+
+  private settingValue(response: any): string {
+    const value = response?.data?.value1 ?? response?.data ?? response?.value1 ?? '';
+    return String(value).trim();
+  }
+
+  private formatCouponDate(value: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    return match ? `${match[3]}.${match[2]}.${match[1]}` : value;
+  }
+
+  private generateCouponsPdf(count: number, couponTitle: string, meal: string, day: string, dateValue: string): void {
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    doc.setFont('Roboto-Regular', 'normal');
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const marginX = 10;
+    const marginY = 10;
+    const columns = 5;
+    const rows = 10;
+    const couponsPerPage = columns * rows;
+    const couponWidth = (pageWidth - 2 * marginX) / columns;
+    const couponHeight = (pageHeight - 2 * marginY) / rows;
+    const formattedDate = this.formatCouponDate(dateValue);
+
+    for (let index = 0; index < count; index++) {
+      if (index > 0 && index % couponsPerPage === 0) doc.addPage();
+
+      const pageIndex = index % couponsPerPage;
+      const column = pageIndex % columns;
+      const row = Math.floor(pageIndex / columns);
+      const x = marginX + column * couponWidth;
+      const y = marginY + row * couponHeight;
+      const centerX = x + couponWidth / 2;
+
+      doc.setDrawColor(90);
+      doc.setLineWidth(0.25);
+      doc.rect(x, y, couponWidth, couponHeight);
+
+      doc.setFont('Roboto-Bold', 'normal');
+      doc.setFontSize(8.5);
+      const titleLines = doc.splitTextToSize(couponTitle, couponWidth - 4).slice(0, 2);
+      doc.text(titleLines, centerX, y + 5, { align: 'center' });
+
+      const titleHeight = titleLines.length * 3.3;
+      doc.setFontSize(12);
+      doc.text(meal, centerX, y + 10 + titleHeight, { align: 'center' });
+      doc.setFontSize(10.5);
+      doc.text(day, centerX, y + 15 + titleHeight, { align: 'center' });
+
+      doc.setFont('Roboto-Regular', 'normal');
+      doc.setFontSize(8.5);
+      doc.text(formattedDate, x + 2, y + couponHeight - 2.5);
+
+      doc.setFont('Roboto-Bold', 'normal');
+      doc.setFontSize(9);
+      doc.text(String(index + 1), x + couponWidth - 2, y + couponHeight - 2.5, { align: 'right' });
+    }
+
+    const safeMeal = `${meal}_${day}`.toLowerCase().replace(/ą/g, 'a').replace(/ć/g, 'c').replace(/ę/g, 'e')
+      .replace(/ł/g, 'l').replace(/ń/g, 'n').replace(/ó/g, 'o').replace(/ś/g, 's').replace(/ż|ź/g, 'z');
+    doc.save(`kupony_${safeMeal}_${dateValue}.pdf`);
+  }
+
   handleExportToCsvFile() {
     const rows: any[] = this.dataSource.filteredData ?? [];
     if (!rows.length) {
@@ -226,7 +367,7 @@ export class AllList implements OnInit {
         ? `"${s.replace(/"/g, '""')}"`
         : s;
     };
-    const room = (g: string) => this.getRoom(g);
+    const room = (r: any, g: string) => this.getRoom(r, g);
     const b = (v: any) => (v ? '1' : '0');                            // booleans as 1/0
     const price = (v: any) => {
       const n = Number(v);
@@ -247,7 +388,7 @@ export class AllList implements OnInit {
         r.clubName ?? '',
         p.lastname ?? '',
         p.firstname ?? '',
-        room(p.gender ?? ''),
+        room(r, p.gender ?? ''),
         r.playerSpec?.birthYear ?? '',
         r.playerSpec?.category ?? '',
         r.playerSpec?.games ?? '',
@@ -351,7 +492,7 @@ export class AllList implements OnInit {
 
     // helpers
     const mark = (v: any) => Boolean(v); // keep raw boolean, we’ll draw a tick in hooks
-    const room = (g: string) => this.getRoom(g);
+    const room = (r: any, g: string) => this.getRoom(r, g);
     const price = (v: any) => {
       const n = Number(v);
       return Number.isFinite(n) ? n.toFixed(2) : '';
@@ -371,7 +512,7 @@ export class AllList implements OnInit {
         r.clubName ?? '',
         p.lastname ?? '',
         p.firstname ?? '',
-        room(p.gender ?? ''),
+        room(r, p.gender ?? ''),
         r.playerSpec?.birthYear ?? '',
         r.playerSpec?.category ?? '',
         r.playerSpec?.games ?? '',

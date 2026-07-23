@@ -150,7 +150,7 @@
                                         <tr>
                                             <td>{{ c.personSpec.firstname }}</td>
                                             <td>{{ c.personSpec.lastname }}</td>
-                                            <td>{{ getRoom(c.personSpec.gender) }}</td>
+                                            <td>{{ getRoom(element, c.personSpec.gender) }}</td>
                                             <td class="text-center">{{ c.personSpec.supperFri ? '✓' : '' }}</td>
                                             <td class="text-center">{{ c.personSpec.nightFriSat ? '✓' : '' }}</td>
                                             <td class="text-center">{{ c.dinnerSat ? '✓' : '' }}</td>

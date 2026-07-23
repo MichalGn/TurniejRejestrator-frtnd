@@ -42,6 +42,7 @@ type RegistrationListRow = RegistrationSummary & {
   players?: any[];
   coachesQnt?: number;
   playersQnt?: number;
+  registrationType?: string;
 };
 
 @Component({
@@ -149,12 +150,22 @@ export class RegistrationList implements AfterViewInit {
     return ordered.length - idx;
   }
 
-  getRoom(gender: string): string {
+  getRoom(registration: RegistrationListRow, gender: string): string {
+    const registrationType = (
+      registration.registrationType
+      ?? (registration as any).registration_type
+      ?? ''
+    ).toUpperCase();
+
+    if (registrationType === 'FAMILY') {
+      return 'pokój rodzinny';
+    }
+
     switch (gender) {
-      case 'm': return "męski";
-      case 'f': return "damski";
-      case 's': return "jednoosobowy";
-      default: return "?";
+      case 'm': return 'męski';
+      case 'f': return 'damski';
+      case 's': return 'jednoosobowy';
+      default: return '—';
     }
   }
 
@@ -382,7 +393,7 @@ export class RegistrationList implements AfterViewInit {
               esc('Trenerzy'),
               esc(c?.personSpec?.firstname ?? ''),
               esc(c?.personSpec?.lastname ?? ''),
-              esc(this.getRoom(c?.personSpec?.gender ?? '')), // Pokój
+              esc(this.getRoom(r, c?.personSpec?.gender ?? '')), // Pokój
               '', // Rok ur.
               '', // Płeć
               '', // Kategoria
@@ -658,7 +669,7 @@ export class RegistrationList implements AfterViewInit {
             const baseRow = [
               c?.personSpec?.firstname ?? '',
               c?.personSpec?.lastname ?? '',
-              this.getRoom(c?.personSpec?.gender ?? ''),
+              this.getRoom(row, c?.personSpec?.gender ?? ''),
               !!c?.personSpec?.supperFri,
               !!c?.personSpec?.nightFriSat,
               !!c?.dinnerSat,
@@ -914,7 +925,7 @@ export class RegistrationList implements AfterViewInit {
           ? coaches.map((c: any) => ([
             c?.personSpec?.firstname ?? '',
             c?.personSpec?.lastname ?? '',
-            this.getRoom(c?.personSpec?.gender ?? ''),
+            this.getRoom(row, c?.personSpec?.gender ?? ''),
             !!c?.personSpec?.supperFri,
             !!c?.personSpec?.nightFriSat,
             !!c?.dinnerSat,

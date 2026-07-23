@@ -187,3 +187,10 @@
 :host ::ng-deep .mat-mdc-text-field-wrapper {
   min-height: 52px;
 }
+
+.family-nights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 8px 0 16px;
+}

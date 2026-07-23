@@ -21,6 +21,8 @@ export const routes: Routes = [
     { path: 'individualRegister/edit/:uuid', component: IndividualRegisterPage },
     { path: 'clubRegister', component: ClubRegisterPage },
     { path: 'clubRegister/edit/:uuid', component: ClubRegisterPage },
+    { path: 'familyRegister', component: ClubRegisterPage },
+    { path: 'familyRegister/edit/:uuid', component: ClubRegisterPage },
     { path: 'admin', component: HomePage,  canActivate: [loginGuard], children: [
         { path: 'unverifiedRegistration', component: RegistrationList,  canActivate: [loginGuard], data: { status: RegistrationStatus.Unverified } },
         { path: 'verifiedRegistration', component: RegistrationList,  canActivate: [loginGuard], data: { status: RegistrationStatus.Verified } },

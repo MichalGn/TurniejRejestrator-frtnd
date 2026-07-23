@@ -12,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 })
 export class ClubPanel {
   @Input({ required: true }) group!: FormGroup;
+  @Input() familyMode = false;
   get f() { return this.group.controls as any; }
 
 

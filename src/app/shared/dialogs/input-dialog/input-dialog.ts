@@ -17,7 +17,11 @@ export class InputDialog implements AfterViewInit {
   newName: string = '';
 
   constructor(private dialogRef: MatDialogRef<InputDialog>,
-    @Inject(MAT_DIALOG_DATA) public data: { title: string, defaultValue: string },
+    @Inject(MAT_DIALOG_DATA) public data: {
+      title: string;
+      defaultValue: string;
+      inputType?: 'text' | 'date' | 'number';
+    },
     private cdr: ChangeDetectorRef
   ) { }
 

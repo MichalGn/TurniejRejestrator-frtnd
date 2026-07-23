@@ -1,4 +1,5 @@
 import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { filter, take } from 'rxjs';
 import { MatCard } from "@angular/material/card";
 import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from '@angular/material/select';
@@ -28,6 +29,7 @@ export class PlayersPanel implements OnChanges {
   @Output() playersPrice = new EventEmitter<number>();
   @Output() playersChange = new EventEmitter<PlayerRow[]>();
   @Input() initialRows: PlayerRow[] | null = null;
+  @Input() familyMode = false;
 
   displayedColumns: string[] = ['rowNumber', 'firstname', 'lastname', 'birthYear', 'category', 'games', 'supperFri', 'nightFriSat', 'dinnerSat', 'supperSat', 'nightSatSun', 'dinnerSun', 'fee', 'actions'];
 
@@ -36,6 +38,19 @@ export class PlayersPanel implements OnChanges {
   private snackbar = inject(SnackbarService);
   readonly dialog = inject(MatDialog);
   private priceService = inject(PriceService);
+
+  constructor() {
+    // Prices are loaded asynchronously. During edit mode the rows may be
+    // displayed before PriceService has finished loading its settings,
+    // which previously left the fee at 0. Recalculate once prices are ready.
+    this.priceService.loaded$
+      .pipe(filter(loaded => loaded), take(1))
+      .subscribe(() => {
+        if (this.dataSource.data.length > 0) {
+          this.emit();
+        }
+      });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['initialRows'] && this.initialRows) {
@@ -50,6 +65,7 @@ export class PlayersPanel implements OnChanges {
       maxWidth: '95vw',
       disableClose: true,
       data: {
+        familyMode: this.familyMode,
         firstname: '',
         lastname: '',
         supperFri: false,
@@ -75,7 +91,7 @@ export class PlayersPanel implements OnChanges {
       width: '720px',
       maxWidth: '95vw',
       disableClose: true,
-      data: { edit: true, ...item },   // pass current row incl. id
+      data: { edit: true, familyMode: this.familyMode, ...item },   // pass current row incl. id
     });
 
     dialogRef.afterClosed().subscribe((result?: PlayerData) => {
@@ -96,7 +112,7 @@ export class PlayersPanel implements OnChanges {
   }
 
   delete(item: PlayerRow): void {
-    if (!confirm(`Usunąć trenera ${item.firstname} ${item.lastname}?`)) return;
+    if (!confirm(`Usunąć zawodnika ${item.firstname} ${item.lastname}?`)) return;
     const next = this.dataSource.data.filter(r => (item.id ? r.id !== item.id : r !== item));
     this.dataSource.data = next;
     this.emit();
@@ -112,8 +128,11 @@ export class PlayersPanel implements OnChanges {
   }
 
   private emit() {
-    const rows = [...this.dataSource.data];
-    console.log('PlayersPanel.emit rows:', rows);
+    const rows = this.dataSource.data.map(r => ({
+      ...r,
+      fee: this.computeFee(r),
+    }));
+    this.dataSource.data = rows;
     this.countChange.emit(rows.length);
     this.playersPrice.emit(rows.reduce((s, r) => s + (r.fee ?? 0), 0));
     this.playersChange.emit(rows);

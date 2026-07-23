@@ -1,35 +1,43 @@
 <div [formGroup]="group" class="page-container">
   <mat-card class="center-card">
-    <div class="two-col-row">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Nazwa klubu</mat-label>
-        <input matInput formControlName="name" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>NIP</mat-label>
-        <input matInput formControlName="nip" />
-        @if (f.nip.touched && f.nip.hasError('pattern')) {
-        <mat-error>NIP może zawierać maksymalnie 10 cyfr (bez myślników).</mat-error>
-        }
-      </mat-form-field>
-    </div>
-
-    <div class="two-col-row">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Ulica i numer</mat-label>
-        <input matInput formControlName="streetNo" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Kod pocztowy</mat-label>
-        <input matInput formControlName="zip_code" />
-      </mat-form-field>
-    </div>
-
     <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Miejscowość</mat-label>
-      <input matInput formControlName="city" />
+      <mat-label>{{ familyMode ? 'Nazwa klubu (opcjonalnie)' : 'Nazwa klubu' }}</mat-label>
+      <input matInput formControlName="name" maxlength="200" />
+      @if (f.name.touched && f.name.hasError('required')) {
+        <mat-error>Nazwa klubu jest wymagana.</mat-error>
+      }
+      @if (f.name.touched && f.name.hasError('maxlength')) {
+        <mat-error>Nazwa klubu może mieć maksymalnie 200 znaków.</mat-error>
+      }
     </mat-form-field>
+
+    @if (!familyMode) {
+      <div class="two-col-row">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>NIP</mat-label>
+          <input matInput formControlName="nip" />
+          @if (f.nip.touched && f.nip.hasError('pattern')) {
+            <mat-error>NIP może zawierać maksymalnie 10 cyfr (bez myślników).</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Ulica i numer</mat-label>
+          <input matInput formControlName="streetNo" />
+        </mat-form-field>
+      </div>
+
+      <div class="two-col-row">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Kod pocztowy</mat-label>
+          <input matInput formControlName="zip_code" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Miejscowość</mat-label>
+          <input matInput formControlName="city" />
+        </mat-form-field>
+      </div>
+    }
   </mat-card>
 </div>

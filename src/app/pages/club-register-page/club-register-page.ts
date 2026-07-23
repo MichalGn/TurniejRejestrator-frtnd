@@ -12,7 +12,6 @@ import { ClubRegisterPayload, RegistrationService } from '../../_services/shared
 import { SnackbarService } from '../../_services/shared/snackbar/snackbar';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ClubPanel } from "./club-panel/club-panel";
 import { CoachesPanel, CoachRow } from "./coaches-panel/coaches-panel";
 import { PlayerRow, PlayersPanel } from "./players-panel/players-panel";
@@ -30,7 +29,7 @@ import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
     ReactiveFormsModule,
     MatCardModule, MatIconModule, MatButtonModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
-    MatSlideToggleModule, HeaderPanel, CurrencyPipe, ClubPanel, CoachesPanel, PlayersPanel,
+    HeaderPanel, CurrencyPipe, ClubPanel, CoachesPanel, PlayersPanel,
     MatBadgeModule, ContactPanel, CommentPanel, MatProgressSpinnerModule],
   templateUrl: './club-register-page.html',
   styleUrl: './club-register-page.scss'
@@ -50,6 +49,7 @@ export class ClubRegisterPage {
   wasSent = false;
   wasRemoved = false;
   editMode = false;
+  isFamilyMode = false;
   registrationUuid: string | null = null;
   private originalEmail: string | null = null;
   totalPrice = 0;
@@ -87,6 +87,8 @@ export class ClubRegisterPage {
   ngOnInit(): void {
     this.registrationUuid = this.route.snapshot.paramMap.get('uuid');
     this.editMode = !!this.registrationUuid;
+    this.isFamilyMode = this.route.snapshot.routeConfig?.path?.startsWith('familyRegister') ?? false;
+    this.configureClubForm();
 
     // Load already-used emails
     this.registrationService.readEmails().subscribe({
@@ -117,9 +119,31 @@ export class ClubRegisterPage {
     }
   }
 
+  private configureClubForm(): void {
+    const nameControl = this.clubGroup.get('name');
+    const familyOnlyDisabledControls = ['nip', 'streetNo', 'zip_code', 'city'];
+
+    if (this.isFamilyMode) {
+      nameControl?.setValidators([Validators.maxLength(200)]);
+      familyOnlyDisabledControls.forEach(controlName =>
+        this.clubGroup.get(controlName)?.disable({ emitEvent: false })
+      );
+    } else {
+      nameControl?.setValidators([Validators.required, Validators.maxLength(200)]);
+      familyOnlyDisabledControls.forEach(controlName =>
+        this.clubGroup.get(controlName)?.enable({ emitEvent: false })
+      );
+    }
+
+    nameControl?.updateValueAndValidity({ emitEvent: false });
+    this.clubGroup.updateValueAndValidity({ emitEvent: false });
+    this.form.updateValueAndValidity({ emitEvent: false });
+  }
+
   private loadRegistrationForEdit(uuid: string): void {
     this.loading = true;
-    this.registrationService.findClubByUuid(uuid).subscribe({
+    const request$ = this.isFamilyMode ? this.registrationService.findFamilyByUuid(uuid) : this.registrationService.findClubByUuid(uuid);
+    request$.subscribe({
       next: (data: ClubRegisterPayload) => {
         this.originalEmail = (data.contact?.email ?? '').trim().toLowerCase();
         this.clubGroup.patchValue(data.club ?? {});
@@ -151,6 +175,7 @@ export class ClubRegisterPage {
     });
   }
 
+
   submit() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
 
@@ -165,7 +190,7 @@ export class ClubRegisterPage {
 
     // 2) Coerce to concrete API types
     const club: ClubRegisterPayload['club'] = {
-      name: clubRaw.name ?? '',
+      name: (clubRaw.name ?? '').trim(),
       nip: clubRaw.nip ?? '',
       streetNo: clubRaw.streetNo ?? '',
       zip_code: clubRaw.zip_code ?? '',
@@ -179,9 +204,9 @@ export class ClubRegisterPage {
       phone: (contactRaw.phone ?? '') || undefined,         // optional
     };
 
+    // Each guardian/player keeps their own selected nights.
+
     // 3) Ensure rows match your API types
-    // If CoachRow/PlayerRow already match PersonData/PlayerData, this cast is fine.
-    // Otherwise map field-by-field here.
     const coaches = this.coachesRows as unknown as ClubRegisterPayload['coaches'];
     const players = this.playersRows as unknown as ClubRegisterPayload['players'];
 
@@ -204,14 +229,18 @@ console.log("abc, this.playersRows:", this.playersRows)
 
     console.log('Submitting:', payload);
     this.loading = true;
-    const request$ = this.editMode && this.registrationUuid
-      ? this.registrationService.updateClubByUuid(this.registrationUuid, payload)
-      : this.registrationService.submitClubRegistration(payload);
+    const request$ = this.isFamilyMode
+      ? (this.editMode && this.registrationUuid
+          ? this.registrationService.updateFamilyByUuid(this.registrationUuid, payload)
+          : this.registrationService.submitFamilyRegistration(payload))
+      : (this.editMode && this.registrationUuid
+          ? this.registrationService.updateClubByUuid(this.registrationUuid, payload)
+          : this.registrationService.submitClubRegistration(payload));
 
     request$.subscribe({
       next: () => this.snackbar.showSuccess(
         this.editMode
-          ? 'Zgłoszenie grupowe zostało zaktualizowane.'
+          ? (this.isFamilyMode ? 'Zgłoszenie rodzinne zostało zaktualizowane.' : 'Zgłoszenie grupowe zostało zaktualizowane.')
           : 'Zgłoszenie przyjęte, czeka na weryfikację.'
       ),
       error: e => {
@@ -237,18 +266,19 @@ console.log("abc, this.playersRows:", this.playersRows)
       return;
     }
 
-    const confirmed = window.confirm('Czy na pewno chcesz usunąć to zgłoszenie grupowe?');
+    const confirmed = window.confirm(this.isFamilyMode ? 'Czy na pewno chcesz usunąć to zgłoszenie rodzinne?' : 'Czy na pewno chcesz usunąć to zgłoszenie grupowe?');
     if (!confirmed) {
       return;
     }
 
     this.loading = true;
-    this.registrationService.removeClubByUuid(this.registrationUuid).subscribe({
+    const request$ = this.isFamilyMode ? this.registrationService.removeFamilyByUuid(this.registrationUuid) : this.registrationService.removeClubByUuid(this.registrationUuid);
+    request$.subscribe({
       next: () => {
         this.wasRemoved = true;
         this.wasSent = true;
         this.form.disable();
-        this.snackbar.showSuccess('Zgłoszenie grupowe zostało usunięte.');
+        this.snackbar.showSuccess(this.isFamilyMode ? 'Zgłoszenie rodzinne zostało usunięte.' : 'Zgłoszenie grupowe zostało usunięte.');
       },
       error: e => {
         this.loading = false;

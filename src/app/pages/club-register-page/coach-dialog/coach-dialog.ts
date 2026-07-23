@@ -39,7 +39,9 @@ export class CoachDialog implements OnInit {
   readonly snackbar = inject(SnackbarService);
 
   readonly edit = (this.data as any).edit;
-  readonly title = this.edit ? 'Edytuj trenera' : 'Dodaj trenera';
+  readonly familyMode = !!(this.data as any).familyMode;
+  readonly personLabelTitle = (this.data as any).personLabelTitle ?? 'trenera';
+  readonly title = this.edit ? `Edytuj ${this.personLabelTitle}` : `Dodaj ${this.personLabelTitle}`;
   readonly buttonDesc = this.edit ? 'Zmień' : 'Zapisz';
 
   firstname: string = this.data.firstname;

@@ -1,8 +1,8 @@
 <app-list-header [title]=title [removeAllAreYouSure]="'Czy na pewno usunąć wszystkich użytkowników?'"
     [removeAllConfirmation]="'Wszyscy użytkownicy usunięci prawidłowo'" [showAll]="'Pokaż wszystkich użytkowników'"
-    [showOnlyActive]="'Pokaż użytkowników aktywnych'" [service]=service [itemsDataSource]="dataSource"
+    [showOnlyActive]="'Pokaż użytkowników aktywnych'" [service]=service [itemsDataSource]="dataSource" [showCoupons]="true"
     (itemsDataSourceChanged)="handleDataSourceChanged($event)" (loadingChanged)="handleLoadingChanged($event)"
-    (exportToCsvFile)="handleExportToCsvFile()" (exportShortToPdfFile)="handleExportToPdfFile()" (exportFullToPdfFile)="handleExportToPdfFile()"
+    (exportToCsvFile)="handleExportToCsvFile()" (exportShortToPdfFile)="handleExportToPdfFile()" (exportFullToPdfFile)="handleExportToPdfFile()" (couponRequested)="handleCouponRequest($event)"
     >
 </app-list-header>
 
@@ -42,7 +42,7 @@
             <!-- Pokój -->
             <ng-container matColumnDef="gender">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>Pokój</th>
-                <td mat-cell *matCellDef="let item">{{ getRoom(item.playerSpec.personSpec.gender) }}</td>
+                <td mat-cell *matCellDef="let item">{{ getRoom(item, item.playerSpec.personSpec.gender) }}</td>
                 <td mat-footer-cell *matFooterCellDef></td>
             </ng-container>
 

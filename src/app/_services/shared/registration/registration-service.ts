@@ -126,6 +126,22 @@ export class RegistrationService {
     return this.http.delete(`${API}/club/${uuid}`, httpOptions);
   }
 
+  submitFamilyRegistration(payload: ClubRegisterPayload): Observable<unknown> {
+    return this.http.post(`${API}/family`, payload, httpOptions);
+  }
+
+  findFamilyByUuid(uuid: string): Observable<ClubRegisterPayload> {
+    return this.http.get<ClubRegisterPayload>(`${API}/family/${uuid}`, httpOptions);
+  }
+
+  updateFamilyByUuid(uuid: string, payload: ClubRegisterPayload): Observable<unknown> {
+    return this.http.put(`${API}/family/${uuid}`, payload, httpOptions);
+  }
+
+  removeFamilyByUuid(uuid: string): Observable<unknown> {
+    return this.http.delete(`${API}/family/${uuid}`, httpOptions);
+  }
+
   readEmails(): Observable<unknown> {
     return this.http.get(`${API}/emails`, httpOptions);
   }

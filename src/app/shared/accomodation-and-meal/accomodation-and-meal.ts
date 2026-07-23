@@ -16,6 +16,7 @@ export class AccomodationAndMeal implements OnInit, OnChanges {
   
   /** If true → “Obiad w sobotę” gets checked and disabled */
   @Input() disableDinnerSat = false;
+  @Input() hideNights = false;
 
   ngOnInit() {
     this.applyDinnerSatState();

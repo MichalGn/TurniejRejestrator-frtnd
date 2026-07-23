@@ -1,13 +1,21 @@
 <section class="hero">
   <div class="actions">
-    <button mat-fab extended class="fab fab--primary" routerLink="/individualRegister">
+    <button mat-fab extended class="fab fab--primary" routerLink="/individualRegister"
+      matTooltip="Jedna osoba" matTooltipPosition="below">
       <mat-icon>person</mat-icon>
       Rejestracja indywidualna
     </button>
 
-    <a mat-fab extended class="fab fab--tertiary" routerLink="/clubRegister">
+    <a mat-fab extended class="fab fab--tertiary" routerLink="/clubRegister"
+      matTooltip="Trenerzy w pokoju trenerów, zawodnicy w pokoju zawodników" matTooltipPosition="below">
       <mat-icon>groups</mat-icon>
       Rejestracja klubowa
+    </a>
+
+    <a mat-fab extended class="fab fab--secondary" routerLink="/familyRegister"
+      matTooltip="Wspólny pokój dla opiekunów i zawodników" matTooltipPosition="below">
+      <mat-icon>family_restroom</mat-icon>
+      Rejestracja rodzinna
     </a>
   </div>
 </section>

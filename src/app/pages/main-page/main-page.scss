@@ -35,3 +35,13 @@
   .actions { grid-template-columns: 1fr; }
   .fab { height: 64px; }
 }
+
+.fab--secondary {
+  --mdc-fab-container-color: #fb8c00;
+  --mdc-fab-label-text-color: #fff;
+  --mdc-fab-icon-color: #fff;
+}
+
+@media (min-width: 901px) {
+  .actions { grid-template-columns: 1fr 1fr 1fr; }
+}

@@ -2,7 +2,7 @@
   <p mat-dialog-title>{{data.title}}</p>
   <mat-form-field>
     <mat-label>{{data.title}}</mat-label>
-    <input matInput [(ngModel)]="newName" (keydown.enter)="onAdd()" />
+    <input matInput [type]="data.inputType ?? 'text'" [(ngModel)]="newName" (keydown.enter)="onAdd()" />
   </mat-form-field>
 </mat-dialog-content>
 

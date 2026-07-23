@@ -1,4 +1,5 @@
 import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { filter, take } from 'rxjs';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { SnackbarService } from '../../../_services/shared/snackbar/snackbar';
 import { MatIconModule } from "@angular/material/icon";
@@ -24,6 +25,9 @@ export class CoachesPanel implements OnChanges {
   @Output() coachesPrice = new EventEmitter<number>();
   @Output() coachesChange = new EventEmitter<CoachRow[]>();
   @Input() initialRows: CoachRow[] | null = null;
+  @Input() familyMode = false;
+  @Input() personLabel = 'trenera';
+  @Input() personLabelTitle = 'trenera';
 
   displayedColumns: string[] = ['rowNumber', 'firstname', 'lastname', 'supperFri', 'nightFriSat', 'dinnerSat', 'supperSat', 'nightSatSun', 'dinnerSun', 'fee', 'actions'];
 
@@ -32,6 +36,19 @@ export class CoachesPanel implements OnChanges {
   private snackbar = inject(SnackbarService);
   readonly dialog = inject(MatDialog);
   private priceService = inject(PriceService);
+
+  constructor() {
+    // Prices are loaded asynchronously. During edit mode the rows may be
+    // displayed before PriceService has finished loading its settings,
+    // which previously left the fee at 0. Recalculate once prices are ready.
+    this.priceService.loaded$
+      .pipe(filter(loaded => loaded), take(1))
+      .subscribe(() => {
+        if (this.dataSource.data.length > 0) {
+          this.emit();
+        }
+      });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['initialRows'] && this.initialRows) {
@@ -46,6 +63,8 @@ export class CoachesPanel implements OnChanges {
       maxWidth: '95vw',
       disableClose: true,
       data: {
+        familyMode: this.familyMode,
+        personLabelTitle: this.personLabelTitle,
         firstname: '',
         lastname: '',
         supperFri: false,
@@ -71,7 +90,7 @@ export class CoachesPanel implements OnChanges {
       width: '720px',
       maxWidth: '95vw',
       disableClose: true,
-      data: { edit: true, ...item },   // pass current row incl. id
+      data: { edit: true, familyMode: this.familyMode, personLabelTitle: this.personLabelTitle, ...item },   // pass current row incl. id
     });
 
     dialogRef.afterClosed().subscribe((result?: PersonData) => {
@@ -92,7 +111,7 @@ export class CoachesPanel implements OnChanges {
   }
 
   delete(item: CoachRow): void {
-    if (!confirm(`Usunąć trenera ${item.firstname} ${item.lastname}?`)) return;
+    if (!confirm(`Usunąć ${this.personLabel} ${item.firstname} ${item.lastname}?`)) return;
     const next = this.dataSource.data.filter(r => (item.id ? r.id !== item.id : r !== item));
     this.dataSource.data = next;
     this.emit();
@@ -107,9 +126,14 @@ export class CoachesPanel implements OnChanges {
   }
 
   private emit() {
-    this.countChange.emit(this.dataSource.data.length);
-    const total = this.dataSource.data.reduce((sum, r) => sum + (r.fee ?? 0), 0); // ✅ total price of all coaches
+    const rows = this.dataSource.data.map(r => ({
+      ...r,
+      fee: this.computeFee(r),
+    }));
+    this.dataSource.data = rows;
+    this.countChange.emit(rows.length);
+    const total = rows.reduce((sum, r) => sum + (r.fee ?? 0), 0);
     this.coachesPrice.emit(total);
-     this.coachesChange.emit([...this.dataSource.data]);
+    this.coachesChange.emit([...rows]);
   }
 }

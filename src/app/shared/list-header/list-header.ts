@@ -26,12 +26,14 @@ export class ListHeader<T> implements OnInit{
   @Input() showOnlyActive: string = '';
   @Input() itemsDataSource: MatTableDataSource<T> = new MatTableDataSource<T>();
   @Input() showExpand: boolean = true;
+  @Input() showCoupons: boolean = false;
   @Input() service: any;
   @Output() itemsDataSourceChanged: EventEmitter<MatTableDataSource<T>> = new EventEmitter<MatTableDataSource<T>>();
   @Output() loadingChanged: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Output() exportToCsvFile: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Output() exportShortToPdfFile: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Output() exportFullToPdfFile: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() couponRequested: EventEmitter<string> = new EventEmitter<string>();
 
   configFiles = false;
   activeOnly = true;

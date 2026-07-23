@@ -1,7 +1,7 @@
 <app-header-panel />
 <div class="page-container">
   <mat-card class="center-card">
-    <h2 class="form-title">{{ editMode ? 'Edycja zgłoszenia grupowego' : 'Rejestracja klubowa' }}</h2>
+    <h2 class="form-title">{{ editMode ? (isFamilyMode ? 'Edycja zgłoszenia rodzinnego' : 'Edycja zgłoszenia grupowego') : (isFamilyMode ? 'Rejestracja rodzinna' : 'Rejestracja klubowa') }}</h2>
     <!-- <h3 class="form-subtitle"></h3> -->
 
     <!-- <form class="club-form" [formGroup]="form" (ngSubmit)="submit()"> -->
@@ -17,23 +17,26 @@
       <mat-accordion>
         <mat-expansion-panel>
           <mat-expansion-panel-header>
-            <mat-panel-title> Klub </mat-panel-title>
+            <mat-panel-title>{{ isFamilyMode ? 'Klub (opcjonalnie)' : 'Klub' }}</mat-panel-title>
           </mat-expansion-panel-header>
-          <app-club-panel [group]="clubGroup"></app-club-panel>
+          <app-club-panel [group]="clubGroup" [familyMode]="isFamilyMode"></app-club-panel>
         </mat-expansion-panel>
 
         <mat-expansion-panel>
           <mat-expansion-panel-header>
 
             <mat-panel-title>
-              Trenerzy
+              {{ isFamilyMode ? 'Opiekunowie' : 'Trenerzy' }}
               <div matBadge="{{ coachesCount }}" [matBadgeHidden]="coachesCount === 0" matBadgeOverlap="false"
                 matBadgeSize="large" style="margin-top:-10px; margin-left: 5px">
               </div>
             </mat-panel-title>
           </mat-expansion-panel-header>
 
-          <app-coaches-panel [initialRows]="initialCoachesRows" (countChange)="coachesCount = $event"
+          <app-coaches-panel [initialRows]="initialCoachesRows" [familyMode]="isFamilyMode"
+            [personLabel]="isFamilyMode ? 'opiekuna' : 'trenera'"
+            [personLabelTitle]="isFamilyMode ? 'opiekuna' : 'trenera'"
+            (countChange)="coachesCount = $event"
             (coachesPrice)="coachesTotalPrice = $event" (coachesChange)="coachesRows = $event">
           </app-coaches-panel>
         </mat-expansion-panel>
@@ -46,7 +49,8 @@
               </div>
             </mat-panel-title>
           </mat-expansion-panel-header>
-          <app-players-panel [initialRows]="initialPlayersRows" (countChange)="playersCount = $event"
+          <app-players-panel [initialRows]="initialPlayersRows" [familyMode]="isFamilyMode"
+            (countChange)="playersCount = $event"
             (playersPrice)="playersTotalPrice = $event" (playersChange)="playersRows = $event">
           </app-players-panel>
 

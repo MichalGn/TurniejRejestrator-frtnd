@@ -29,6 +29,14 @@
         <span>Raport pełny</span>
       </button>
 
+      @if(showCoupons) {
+        <mat-divider></mat-divider>
+        <button mat-menu-item [matMenuTriggerFor]="couponMenu">
+          <mat-icon>confirmation_number</mat-icon>
+          <span>Kupony</span>
+        </button>
+      }
+
         <!--
       @if(showExpand && roleImpex) {
       <button mat-menu-item (click)="export2File()">
@@ -56,6 +64,13 @@
       <button mat-menu-item [disabled]="activeOnly" (click)="activeOnly = true; findAll()">
         {{showOnlyActive}}
       </button-->
+    </mat-menu>
+
+    <mat-menu #couponMenu="matMenu">
+      <button mat-menu-item (click)="couponRequested.emit('SUPPER_FRIDAY')">Kolacja piątek</button>
+      <button mat-menu-item (click)="couponRequested.emit('DINNER_SATURDAY')">Obiad sobota</button>
+      <button mat-menu-item (click)="couponRequested.emit('SUPPER_SATURDAY')">Kolacja sobota</button>
+      <button mat-menu-item (click)="couponRequested.emit('DINNER_SUNDAY')">Obiad niedziela</button>
     </mat-menu>
 
   </div>

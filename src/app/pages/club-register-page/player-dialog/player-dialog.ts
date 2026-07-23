@@ -35,6 +35,7 @@ readonly dialogRef = inject(MatDialogRef<PlayerDialog>);
   readonly snackbar = inject(SnackbarService);
 
   readonly edit = (this.data as any).edit;
+  readonly familyMode = !!(this.data as any).familyMode;
   readonly title = this.edit ? 'Edytuj zawodnika' : 'Dodaj zawodnika';
   readonly buttonDesc = this.edit ? 'Zmień' : 'Zapisz';
 

@@ -58,6 +58,11 @@ export class Settings {
     { acronym: 'bill_default_payment_desc_line_3', label: 'Rachunek - opis usługi, linia 3', value: '' },
     { acronym: 'bill_account_number', label: 'Rachunek - numer konta bankowego', value: '' },
     { acronym: 'bill_account_transfer', label: 'Rachunek - opis treści przelewu', value: '' },
+
+    { acronym: 'coupon_title', label: 'Kupon - Tytuł:', value: '' },
+    { acronym: 'coupon_date_friday', label: 'Kupon - data piątek:', value: '', inputType: 'date' },
+    { acronym: 'coupon_date_saturday', label: 'Kupon - data sobota:', value: '', inputType: 'date' },
+    { acronym: 'coupon_date_sunday', label: 'Kupon - data niedziela:', value: '', inputType: 'date' },
   ];
 
   dialog = inject(MatDialog);
@@ -96,7 +101,11 @@ export class Settings {
     console.log("item:", item)
     //hey chat bot - if item.value is boolean then open a dialog for true/false only (if available). Else run the code below
     const dialogRef = this.dialog.open(InputDialog, {
-      data: { title: item.label, defaultValue: item.value },
+      data: {
+        title: item.label,
+        defaultValue: item.value,
+        inputType: item.inputType ?? 'text'
+      },
     });
 
     dialogRef.afterClosed().subscribe((result: string) => {
