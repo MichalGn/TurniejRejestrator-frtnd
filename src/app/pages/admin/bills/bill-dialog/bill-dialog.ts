@@ -19,6 +19,7 @@ import { GusCompany, GusService } from '../../../../_services/gus/gus-service';
 import { RegistrationService, RegistrationSummary } from '../../../../_services/shared/registration/registration-service';
 import { finalize, Subscription, take } from 'rxjs';
 import { TokenStorageService } from '../../../../_services/auth/token-storage';
+import { generateBillPdf } from '../../../../_services/bill/bill-pdf-generator';
 
 type PaymentMethod = 'CASH' | 'TRANSFER_14' | 'TRANSFER_30';
 
@@ -354,14 +355,70 @@ private setupSumWatcher() {
     };
 
     this.service.create(createBill).subscribe({
-      next: () => this.dialogRef.close(),
+      next: response => {
+        const email = this.getStr('email').trim();
+        if (!email) {
+          this.snackbar.showSuccess('Rachunek utworzony prawidłowo');
+          this.dialogRef.close();
+          return;
+        }
+        this.sendCreatedBillByEmail(response.billId, email);
+      },
       error: (err: any) => {
         console.error('Błąd tworzenia rachunku:', err);
         this.snackbar.showError('Błąd w tworzeniu rachunku.');
-      },
-      complete: () => {
-        this.snackbar.showSuccess('Rachunek utworzony prawidłowo');
       }
+    });
+  }
+
+  private sendCreatedBillByEmail(billId: number, email: string): void {
+    this.service.findById(billId).pipe(take(1)).subscribe({
+      next: (data: any) => {
+        const generated = generateBillPdf(
+          data.data,
+          this.store.getBillSettingsSnapshot(),
+          false
+        );
+        this.blobToBase64(generated.blob)
+          .then(pdfBase64 => {
+            this.service.sendBillEmail(billId, email, generated.filename, pdfBase64)
+              .pipe(take(1))
+              .subscribe({
+                next: () => {
+                  this.snackbar.showSuccess('Rachunek utworzony i wysłany e-mailem.');
+                  this.dialogRef.close();
+                },
+                error: (err: any) => {
+                  console.error('Błąd wysyłania rachunku:', err);
+                  this.snackbar.showWarning('Rachunek utworzono, ale nie udało się wysłać e-maila.');
+                  this.dialogRef.close();
+                }
+              });
+          })
+          .catch(err => {
+            console.error('Błąd generowania PDF rachunku:', err);
+            this.snackbar.showWarning('Rachunek utworzono, ale nie udało się przygotować PDF-a.');
+            this.dialogRef.close();
+          });
+      },
+      error: (err: any) => {
+        console.error('Błąd odczytu utworzonego rachunku:', err);
+        this.snackbar.showWarning('Rachunek utworzono, ale nie udało się przygotować wiadomości e-mail.');
+        this.dialogRef.close();
+      }
+    });
+  }
+
+  private blobToBase64(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const value = String(reader.result ?? '');
+        const commaIndex = value.indexOf(',');
+        resolve(commaIndex >= 0 ? value.substring(commaIndex + 1) : value);
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
     });
   }
 

@@ -66,8 +66,16 @@ export class BillService {
     return this.http.get<any>(`${API}/${billId}`, httpOptions);
   }
 
-  create(payload: CreateOrUpdateBillDataReq): Observable<unknown> {
-    return this.http.post(`${API}`, payload, httpOptions);
+  create(payload: CreateOrUpdateBillDataReq): Observable<{ billId: number }> {
+    return this.http.post<{ billId: number }>(`${API}`, payload, httpOptions);
+  }
+
+  sendBillEmail(billId: number, email: string, fileName: string, pdfBase64: string): Observable<any> {
+    return this.http.post(`${API}/${billId}/send-email`, {
+      email,
+      fileName,
+      pdfBase64
+    }, httpOptions);
   }
 
   update(payload: CreateOrUpdateBillDataReq): Observable<unknown> {
