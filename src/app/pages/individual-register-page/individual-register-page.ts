@@ -89,6 +89,12 @@ export class IndividualRegisterPage implements OnInit {
       this.loadRegistrationForEdit(this.registrationUuid);
     }
 
+    this.f.category.valueChanges
+      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(category => this.applyCategoryRules(category));
+
+    this.applyCategoryRules(this.f.category.value);
+
     // Initial calculation
     this.recalcPrice();
 
@@ -237,6 +243,26 @@ export class IndividualRegisterPage implements OnInit {
     });
   }
 
+
+  private applyCategoryRules(category: Category): void {
+    const gamesControl = this.f.games;
+    const dinnerSatControl = this.f.dinnerSat;
+
+    if (category === 'ZAK') {
+      gamesControl.setValue('1g', { emitEvent: false });
+      gamesControl.disable({ emitEvent: false });
+
+      dinnerSatControl.enable({ emitEvent: false });
+      dinnerSatControl.setValue(false, { emitEvent: false });
+    } else {
+      gamesControl.enable({ emitEvent: false });
+      dinnerSatControl.setValue(true, { emitEvent: false });
+      dinnerSatControl.disable({ emitEvent: false });
+    }
+
+    this.recalcPrice();
+  }
+
   private recalcPrice(): void {
     console.log("recalcPrice")
     const v = this.form.getRawValue();
@@ -245,7 +271,7 @@ export class IndividualRegisterPage implements OnInit {
       category: v.category,
       games: v.games,
       nights: { friSat: v.nightFriSat, satSun: v.nightSatSun },
-      meals: { supperFri: v.supperFri, supperSat: v.supperSat, dinnerSun: v.dinnerSun }
+      meals: { supperFri: v.supperFri, dinnerSat: v.dinnerSat, supperSat: v.supperSat, dinnerSun: v.dinnerSun }
     });
   }
 }

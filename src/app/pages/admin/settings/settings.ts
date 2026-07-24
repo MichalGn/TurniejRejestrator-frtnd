@@ -18,6 +18,11 @@ export class Settings {
   settingsDef = [
     { acronym: 'title', label: 'Tytuł:', value: '' },
 
+    
+    { acronym: 'zak_1g_0n', label: 'Opłata festiwalowa: Żak - 1 gra - 0 noclegów [PLN]:', value: '' },
+    { acronym: 'zak_1g_1n', label: 'Opłata festiwalowa: Żak - 1 gra - 1 nocleg [PLN]:', value: '' },
+    { acronym: 'zak_1g_2n', label: 'Opłata festiwalowa: Żak - 1 gra - 2 noclegi [PLN]:', value: '' },
+    
     { acronym: 'kt_1g_0n', label: 'Opłata festiwalowa: KT - 1 gra - 0 noclegów [PLN]:', value: '' },
     { acronym: 'kt_1g_1n', label: 'Opłata festiwalowa: KT - 1 gra - 1 nocleg [PLN]:', value: '' },
     { acronym: 'kt_1g_2n', label: 'Opłata festiwalowa: KT - 1 gra - 2 noclegi [PLN]:', value: '' },

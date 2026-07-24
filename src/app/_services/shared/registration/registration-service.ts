@@ -18,7 +18,7 @@ export interface RegistrationStatusCounts {
 
 /** --- existing types left as-is --- */
 export type Gender = 'm' | 'f' | 's' | null;
-export type Category = 'KT' | 'GP' | null;
+export type Category = 'KT' | 'GP' | 'ZAK' | null;
 export type Games = '1g' | '2g' | null;
 
 export interface PersonData {

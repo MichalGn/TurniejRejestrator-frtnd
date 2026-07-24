@@ -31,15 +31,18 @@
 
             <mat-form-field class="form-field">
                 <mat-label>Kategoria</mat-label>
-                <mat-select [(ngModel)]="category" name="category">
+                <mat-select [(ngModel)]="category" name="category"
+                    (selectionChange)="onCategoryChange($event.value)">
                     <mat-option value="KT">KT</mat-option>
                     <mat-option value="GP">GP</mat-option>
+                    <mat-option value="ZAK">Żak</mat-option>
                 </mat-select>
             </mat-form-field>
 
             <mat-form-field class="form-field">
                 <mat-label>Liczba gier</mat-label>
-                <mat-select [(ngModel)]="games" name="games">
+                <mat-select [(ngModel)]="games" name="games" [disabled]="category === 'ZAK'"
+                    (selectionChange)="onGamesChange($event.value)">
                     <mat-option value="1g">1 gra</mat-option>
                     <mat-option value="2g">2 gry</mat-option>
                 </mat-select>
@@ -53,8 +56,13 @@
                 </mat-select>
             </mat-form-field>
 
-            <app-accomodation-and-meal [group]="accGroup" [disableDinnerSat]="true">
+            <app-accomodation-and-meal [group]="accGroup" [disableDinnerSat]="category !== 'ZAK'">
             </app-accomodation-and-meal>
+
+            <div class="price-banner">
+                <mat-icon>payments</mat-icon>
+                Do zapłaty: <strong>{{ totalPrice | currency:'PLN':'symbol':'1.0-0':'pl' }}</strong>
+            </div>
         </div>
     </mat-dialog-content>
 

@@ -15,7 +15,7 @@
       <div class="two-col-row">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>NIP</mat-label>
-          <input matInput formControlName="nip" inputmode="numeric" maxlength="10" />
+          <input matInput formControlName="nip" inputmode="numeric" autocomplete="off" (input)="onNipInput($event)" />
           <button
             mat-icon-button
             matSuffix
@@ -26,7 +26,7 @@
             <mat-icon>{{ gusLoading ? 'hourglass_top' : 'manage_search' }}</mat-icon>
           </button>
           @if (f.nip.touched && f.nip.hasError('pattern')) {
-            <mat-error>NIP może zawierać maksymalnie 10 cyfr (bez myślników).</mat-error>
+            <mat-error>NIP musi zawierać wyłącznie cyfry (maksymalnie 10).</mat-error>
           }
         </mat-form-field>
 

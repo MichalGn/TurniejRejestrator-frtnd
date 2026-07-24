@@ -18,7 +18,7 @@
             <div class="two-col-row-33">
                 <mat-form-field class="form-field full-width" appearance="outline">
                     <mat-label>NIP</mat-label>
-                    <input matInput formControlName="nip" inputmode="numeric" maxlength="10" />
+                    <input matInput formControlName="nip" inputmode="numeric" autocomplete="off" (input)="onNipInput($event)" />
                     <button
                         mat-icon-button
                         matSuffix

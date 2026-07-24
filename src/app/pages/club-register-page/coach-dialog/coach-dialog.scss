@@ -53,3 +53,23 @@ mat-dialog-content {
     min-width: 0;
   }
 }
+
+
+.price-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  background: #ffebee;
+  color: #b71c1c;
+  border: 1px solid #ffcdd2;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}

@@ -62,6 +62,15 @@ export class ClubPanel {
       });
   }
 
+  onNipInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitsOnly = input.value.replace(/\D/g, '').slice(0, 10);
+
+    input.value = digitsOnly;
+    this.group.get('nip')?.setValue(digitsOnly, { emitEvent: false });
+    this.group.get('nip')?.updateValueAndValidity({ emitEvent: false });
+  }
+
   private get normalizedNip(): string {
     return String(this.group.get('nip')?.value ?? '').replace(/\D/g, '');
   }

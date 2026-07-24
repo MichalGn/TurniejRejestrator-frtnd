@@ -63,6 +63,7 @@ export class PlayersPanel implements OnChanges {
     const dialogRef = this.dialog.open(PlayerDialog, {
       width: '720px',
       maxWidth: '95vw',
+      maxHeight: '96vh',
       disableClose: true,
       data: {
         familyMode: this.familyMode,
@@ -90,6 +91,7 @@ export class PlayersPanel implements OnChanges {
     const dialogRef = this.dialog.open(PlayerDialog, {
       width: '720px',
       maxWidth: '95vw',
+      maxHeight: '96vh',
       disableClose: true,
       data: { edit: true, familyMode: this.familyMode, ...item },   // pass current row incl. id
     });
@@ -123,7 +125,7 @@ export class PlayersPanel implements OnChanges {
       category: v.category,
       games: v.games,
       nights: { friSat: v.nightFriSat, satSun: v.nightSatSun },
-      meals: { supperFri: v.supperFri, supperSat: v.supperSat, dinnerSun: v.dinnerSun }
+      meals: { supperFri: v.supperFri, dinnerSat: !!v.dinnerSat, supperSat: v.supperSat, dinnerSun: v.dinnerSun }
     });
   }
 

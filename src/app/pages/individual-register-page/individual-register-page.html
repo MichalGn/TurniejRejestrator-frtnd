@@ -53,6 +53,7 @@
                     <mat-select formControlName="category">
                         <mat-option value="KT">KT</mat-option>
                         <mat-option value="GP">GP</mat-option>
+                        <mat-option value="ZAK">Żak</mat-option>
                     </mat-select>
                 </mat-form-field>
 
@@ -74,7 +75,9 @@
                 <mat-slide-toggle formControlName="dinnerSun">Obiad w niedzielę</mat-slide-toggle>
             </div> -->
 
-            <app-accomodation-and-meal [group]="form" [disableDinnerSat]="true" />
+            <app-accomodation-and-meal
+                [group]="form"
+                [disableDinnerSat]="f.category.value !== 'ZAK'" />
 
             <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Miejscowość</mat-label>

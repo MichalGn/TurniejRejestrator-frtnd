@@ -14,7 +14,7 @@ export interface PlayerPriceCalcInput {
   category: Category | null;
   games: Games | null;
   nights: { friSat: boolean; satSun: boolean };
-  meals: { supperFri: boolean; supperSat: boolean; dinnerSun: boolean };
+  meals: { supperFri: boolean; dinnerSat: boolean; supperSat: boolean; dinnerSun: boolean };
 }
 
 //type SettingRow = { key1: string; value1: number };
@@ -32,6 +32,7 @@ export class PriceService {
     'kt_2g_0n', 'kt_2g_1n', 'kt_2g_2n',
     'gp_1g_0n', 'gp_1g_1n', 'gp_1g_2n',
     'gp_2g_0n', 'gp_2g_1n', 'gp_2g_2n',
+    'zak_1g_0n', 'zak_1g_1n', 'zak_1g_2n',
     'tr_1n', 'tr_2n',
     'tr_1n_s', 'tr_2n_s',
     'dinner', 'supper'
@@ -102,6 +103,7 @@ export class PriceService {
 
     let total = this.get(baseKey);
     if (input.meals.supperFri) total += this.get('supper');
+    if (input.category === 'ZAK' && input.meals.dinnerSat) total += this.get('dinner');
     if (input.meals.supperSat) total += this.get('supper');
     if (input.meals.dinnerSun) total += this.get('dinner');
 

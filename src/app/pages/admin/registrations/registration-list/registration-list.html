@@ -179,6 +179,7 @@
                                             <td class="text-center">Liczba gier</td>
                                             <td class="text-center">Kolacja Pt</td>
                                             <td class="text-center">Noc Pt/Sb</td>
+                                            <td class="text-center">Obiad Sb</td>
                                             <td class="text-center">Kolacja Sb</td>
                                             <td class="text-center">Noc Sb/Nd</td>
                                             <td class="text-center">Obiad Nd</td>
@@ -196,6 +197,7 @@
                                             <td class="text-center">{{ p.games }}</td>
                                             <td class="text-center">{{ p.personSpec.supperFri ? '✓' : '' }}</td>
                                             <td class="text-center">{{ p.personSpec.nightFriSat ? '✓' : '' }}</td>
+                                            <td class="text-center">{{ hasDinnerSat(p) ? '✓' : '' }}</td>
                                             <td class="text-center">{{ p.personSpec.supperSat ? '✓' : '' }}</td>
                                             <td class="text-center">{{ p.personSpec.nightSatSun ? '✓' : '' }}</td>
                                             <td class="text-center">{{ p.personSpec.dinnerSun ? '✓' : '' }}</td>
@@ -203,7 +205,7 @@
                                         </tr>
                                         } @empty {
                                         <tr>
-                                            <td colspan="10">Brak pozycji</td>
+                                            <td colspan="13">Brak pozycji</td>
                                         </tr>
                                         }
                                     </tbody>

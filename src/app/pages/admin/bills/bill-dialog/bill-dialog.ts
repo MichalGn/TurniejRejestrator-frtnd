@@ -91,7 +91,7 @@ export class BillDialog {
 
   form = new FormGroup({
     purchaser: new FormControl<string>(this.purchaser, { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] }),
-    nip: new FormControl<string>(this.nip, { validators: [Validators.maxLength(10)] }),
+    nip: new FormControl<string>(this.nip, { validators: [Validators.pattern(/^\d{0,10}$/)] }),
     autoNumber: new FormControl<boolean>(true, { nonNullable: true }),
     manualNumber: new FormControl<string>('', [
       Validators.maxLength(4),
@@ -159,6 +159,15 @@ export class BillDialog {
           this.snackbar.showError(message);
         }
       });
+  }
+
+  onNipInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitsOnly = input.value.replace(/\D/g, '').slice(0, 10);
+
+    input.value = digitsOnly;
+    this.form.get('nip')?.setValue(digitsOnly, { emitEvent: false });
+    this.form.get('nip')?.updateValueAndValidity({ emitEvent: false });
   }
 
   private get normalizedNip(): string {

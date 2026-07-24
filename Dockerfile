@@ -9,7 +9,7 @@
 
 #sudo docker build -t turniejrejestrator-frtnd_image .
 
-#sudo docker save -o turniejrejestrator-frtnd-251001a.tar turniejrejestrator-frtnd_image
+#sudo docker save -o turniejrejestrator-frtnd-260724.tar turniejrejestrator-frtnd_image
 #sudo chmod 777 ./turniejrejestrator-frtnd_image-251001.tar 
 
 #NA SERWERZE
@@ -26,7 +26,8 @@ RUN npm run build --prod
 
 # #stage 2  (serve app with nginx)
 FROM nginx:alpine
-#COPY --from=node /app/dist/turniejrejestrator-frtnd/browser /usr/share/nginx/html
+#kopiuję plik ze swoją konfiguracją (potrzebny do edytowania zgłoszenia)
+COPY default.conf /etc/nginx/conf.d/default.conf  
 COPY --from=node /app/dist/TurniejRejstrator-frtnd/browser/ /usr/share/nginx/html/
 
 # Ensure the env.template.js file is copied to the correct location

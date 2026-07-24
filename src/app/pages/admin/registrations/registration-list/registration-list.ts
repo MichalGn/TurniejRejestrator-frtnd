@@ -158,7 +158,7 @@ export class RegistrationList implements AfterViewInit {
     ).toUpperCase();
 
     if (registrationType === 'FAMILY') {
-      return 'pokój rodzinny';
+      return 'rodzinny';
     }
 
     switch (gender) {
@@ -167,6 +167,17 @@ export class RegistrationList implements AfterViewInit {
       case 's': return 'jednoosobowy';
       default: return '—';
     }
+  }
+
+  hasDinnerSat(player: any): boolean {
+    // KT and GP have Saturday lunch included by definition.
+    // For ZAK the value comes from the explicit user choice.
+    if ((player?.category ?? '').toUpperCase() !== 'ZAK') {
+      return true;
+    }
+
+    return player?.dinnerSat === true
+      || player?.personSpec?.dinnerSat === true;
   }
 
   getGender(gender: string): string {
@@ -442,6 +453,7 @@ export class RegistrationList implements AfterViewInit {
               esc(p?.games ?? ''),
               esc(tick(p?.personSpec?.supperFri)),
               esc(tick(p?.personSpec?.nightFriSat)),
+              esc(tick(this.hasDinnerSat(p))),
               esc(tick(p?.personSpec?.supperSat)),
               esc(tick(p?.personSpec?.nightSatSun)),
               esc(tick(p?.personSpec?.dinnerSun)),
@@ -700,7 +712,7 @@ export class RegistrationList implements AfterViewInit {
       {
         const headBase = [
           'Imię', 'Nazwisko', 'Rok ur.', 'Płeć', 'Kategoria', 'Liczba gier',
-          'Kolacja Pt', 'Noc Pt/Sb', 'Kolacja Sb', 'Noc Sb/Nd', 'Obiad Nd'
+          'Kolacja Pt', 'Noc Pt/Sb', 'Obiad Sb', 'Kolacja Sb', 'Noc Sb/Nd', 'Obiad Nd'
         ];
         const head = [includePrices ? [...headBase, 'Cena [PLN]'] : headBase];
 
@@ -716,6 +728,7 @@ export class RegistrationList implements AfterViewInit {
               p?.games ?? '',
               !!p?.personSpec?.supperFri,
               !!p?.personSpec?.nightFriSat,
+              this.hasDinnerSat(p),
               !!p?.personSpec?.supperSat,
               !!p?.personSpec?.nightSatSun,
               !!p?.personSpec?.dinnerSun,
@@ -724,7 +737,7 @@ export class RegistrationList implements AfterViewInit {
           })
           : [blankRow(head[0].length)];
 
-        const CHECK = new Set([6, 7, 8, 9, 10]); // unchanged (price comes after)
+        const CHECK = new Set([6, 7, 8, 9, 10, 11]);
         const colStyles: any = {
           0: { cellWidth: 24 },
           1: { cellWidth: 30 },
@@ -732,10 +745,10 @@ export class RegistrationList implements AfterViewInit {
           3: { halign: 'center', cellWidth: 22 },
           5: { halign: 'right', cellWidth: 22 },
           6: { halign: 'center' }, 7: { halign: 'center' }, 8: { halign: 'center' },
-          9: { halign: 'center' }, 10: { halign: 'center' },
+          9: { halign: 'center' }, 10: { halign: 'center' }, 11: { halign: 'center' },
         };
         if (includePrices) {
-          colStyles[11] = { halign: 'right', cellWidth: 22 };
+          colStyles[12] = { halign: 'right', cellWidth: 22 };
         }
 
         y = renderSection('Zawodnicy', head, body, colStyles, y, CHECK);
@@ -958,7 +971,7 @@ export class RegistrationList implements AfterViewInit {
       {
         const head = [[
           'Imię', 'Nazwisko', 'Rok ur.', 'Płeć', 'Kategoria', 'Liczba gier',
-          'Kolacja Pt', 'Noc Pt/Sb', 'Kolacja Sb', 'Noc Sb/Nd', 'Obiad Nd',
+          'Kolacja Pt', 'Noc Pt/Sb', 'Obiad Sb', 'Kolacja Sb', 'Noc Sb/Nd', 'Obiad Nd',
           'Cena [PLN]'
         ]];
 
@@ -973,14 +986,15 @@ export class RegistrationList implements AfterViewInit {
             p?.games ?? '',
             !!p?.personSpec?.supperFri,
             !!p?.personSpec?.nightFriSat,
+            this.hasDinnerSat(p),
             !!p?.personSpec?.supperSat,
             !!p?.personSpec?.nightSatSun,
             !!p?.personSpec?.dinnerSun,
             price(p?.personSpec?.price),
           ]))
-          : [['Brak pozycji', '', '', '', '', '', '', '', '', '', '', '']];
+          : [['Brak pozycji', '', '', '', '', '', '', '', '', '', '', '', '']];
 
-        const CHECK = new Set([6, 7, 8, 9, 10]);
+        const CHECK = new Set([6, 7, 8, 9, 10, 11]);
         y = renderSection(
           'Zawodnicy',
           head,
@@ -992,8 +1006,8 @@ export class RegistrationList implements AfterViewInit {
             3: { halign: 'center', cellWidth: 22 },
             5: { halign: 'right', cellWidth: 22 },
             6: { halign: 'center' }, 7: { halign: 'center' }, 8: { halign: 'center' },
-            9: { halign: 'center' }, 10: { halign: 'center' },
-            11: { halign: 'right', cellWidth: 22 },
+            9: { halign: 'center' }, 10: { halign: 'center' }, 11: { halign: 'center' },
+            12: { halign: 'right', cellWidth: 22 },
           },
           y,
           CHECK
