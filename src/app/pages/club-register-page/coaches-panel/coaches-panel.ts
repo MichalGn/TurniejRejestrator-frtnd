@@ -26,6 +26,7 @@ export class CoachesPanel implements OnChanges {
   @Output() coachesChange = new EventEmitter<CoachRow[]>();
   @Input() initialRows: CoachRow[] | null = null;
   @Input() familyMode = false;
+  @Input() readOnly = false;
   @Input() personLabel = 'trenera';
   @Input() personLabelTitle = 'trenera';
 
@@ -58,6 +59,7 @@ export class CoachesPanel implements OnChanges {
   }
 
   openDialog(): void {
+    if (this.readOnly) return;
     const dialogRef = this.dialog.open(CoachDialog, {
       width: '720px',
       maxWidth: '95vw',
@@ -86,6 +88,7 @@ export class CoachesPanel implements OnChanges {
   }
 
   editUser(item: CoachRow): void {
+    if (this.readOnly) return;
     const dialogRef = this.dialog.open(CoachDialog, {
       width: '720px',
       maxWidth: '95vw',
@@ -111,6 +114,7 @@ export class CoachesPanel implements OnChanges {
   }
 
   delete(item: CoachRow): void {
+    if (this.readOnly) return;
     if (!confirm(`Usunąć ${this.personLabel} ${item.firstname} ${item.lastname}?`)) return;
     const next = this.dataSource.data.filter(r => (item.id ? r.id !== item.id : r !== item));
     this.dataSource.data = next;

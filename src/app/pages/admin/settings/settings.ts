@@ -3,13 +3,14 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { InputDialog } from '../../../shared/dialogs/input-dialog/input-dialog';
 import { MatDialog } from '@angular/material/dialog';
 import { GeneralSettingData, GeneralSettingsService } from '../../../_services/general-settings/general-settings-service';
 
 @Component({
   selector: 'app-settings',
-  imports: [CommonModule, MatListModule, MatIconModule, MatButtonModule],
+  imports: [CommonModule, MatListModule, MatIconModule, MatButtonModule, MatSlideToggleModule],
   templateUrl: './settings.html',
   styleUrl: './settings.scss'
 })
@@ -17,6 +18,7 @@ export class Settings {
 
   settingsDef = [
     { acronym: 'title', label: 'Tytuł:', value: '' },
+    { acronym: 'registrationClosed', label: 'Rejestracja zamknięta:', value: 'false', inputType: 'boolean' },
 
     
     { acronym: 'zak_1g_0n', label: 'Opłata festiwalowa: Żak - 1 gra - 0 noclegów [PLN]:', value: '' },
@@ -102,9 +104,20 @@ export class Settings {
     });
   }
 
+  isBooleanTrue(value: unknown): boolean {
+    const normalized = String(value ?? '').trim().toLowerCase();
+    return ['true', '1', 'yes', 'y', 'tak', 't'].includes(normalized);
+  }
+
+  updateBoolean(item: any, checked: boolean): void {
+    this.service.update({ key1: item.acronym, value1: checked ? 'true' : 'false' }).subscribe({
+      next: () => this.findAll(),
+      error: (err: any) => console.error('Boolean setting update failed', err)
+    });
+  }
+
   edit(item: any): void {
     console.log("item:", item)
-    //hey chat bot - if item.value is boolean then open a dialog for true/false only (if available). Else run the code below
     const dialogRef = this.dialog.open(InputDialog, {
       data: {
         title: item.label,

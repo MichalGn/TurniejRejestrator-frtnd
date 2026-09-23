@@ -30,6 +30,7 @@ export class PlayersPanel implements OnChanges {
   @Output() playersChange = new EventEmitter<PlayerRow[]>();
   @Input() initialRows: PlayerRow[] | null = null;
   @Input() familyMode = false;
+  @Input() readOnly = false;
 
   displayedColumns: string[] = ['rowNumber', 'firstname', 'lastname', 'birthYear', 'category', 'games', 'supperFri', 'nightFriSat', 'dinnerSat', 'supperSat', 'nightSatSun', 'dinnerSun', 'fee', 'actions'];
 
@@ -60,6 +61,7 @@ export class PlayersPanel implements OnChanges {
   }
 
   openDialog(): void {
+    if (this.readOnly) return;
     const dialogRef = this.dialog.open(PlayerDialog, {
       width: '720px',
       maxWidth: '95vw',
@@ -88,6 +90,7 @@ export class PlayersPanel implements OnChanges {
   }
 
   editUser(item: PlayerRow): void {
+    if (this.readOnly) return;
     const dialogRef = this.dialog.open(PlayerDialog, {
       width: '720px',
       maxWidth: '95vw',
@@ -114,6 +117,7 @@ export class PlayersPanel implements OnChanges {
   }
 
   delete(item: PlayerRow): void {
+    if (this.readOnly) return;
     if (!confirm(`Usunąć zawodnika ${item.firstname} ${item.lastname}?`)) return;
     const next = this.dataSource.data.filter(r => (item.id ? r.id !== item.id : r !== item));
     this.dataSource.data = next;

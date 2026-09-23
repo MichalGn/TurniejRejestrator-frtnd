@@ -33,7 +33,7 @@
             </mat-panel-title>
           </mat-expansion-panel-header>
 
-          <app-coaches-panel [initialRows]="initialCoachesRows" [familyMode]="isFamilyMode"
+          <app-coaches-panel [initialRows]="initialCoachesRows" [familyMode]="isFamilyMode" [readOnly]="registrationClosed"
             [personLabel]="isFamilyMode ? 'opiekuna' : 'trenera'"
             [personLabelTitle]="isFamilyMode ? 'opiekuna' : 'trenera'"
             (countChange)="coachesCount = $event"
@@ -49,7 +49,7 @@
               </div>
             </mat-panel-title>
           </mat-expansion-panel-header>
-          <app-players-panel [initialRows]="initialPlayersRows" [familyMode]="isFamilyMode"
+          <app-players-panel [initialRows]="initialPlayersRows" [familyMode]="isFamilyMode" [readOnly]="registrationClosed"
             (countChange)="playersCount = $event"
             (playersPrice)="playersTotalPrice = $event" (playersChange)="playersRows = $event">
           </app-players-panel>
@@ -85,13 +85,13 @@
       <mat-card-actions class="actions-center">
         @if(!wasSent) {
         <div class="edit-actions">
-          <button mat-raised-button color="warn" class="cta-btn" type="submit" [disabled]="form.invalid || wasSent || loading">
+          <button mat-raised-button color="warn" class="cta-btn" type="submit" [disabled]="form.invalid || wasSent || loading || registrationClosed">
             {{ editMode ? 'Zapisz zmiany' : 'Wyślij zgłoszenie' }}
           </button>
 
           @if (editMode) {
           <button mat-stroked-button color="warn" class="delete-registration-btn" type="button"
-            [disabled]="loading || wasSent" (click)="removeRegistration()">
+            [disabled]="loading || wasSent || registrationClosed" (click)="removeRegistration()">
             <mat-icon>delete</mat-icon>
             Usuń zgłoszenie
           </button>
@@ -104,6 +104,13 @@
         </div>
         }
       </mat-card-actions>
+
+      @if (registrationClosed) {
+        <div class="registration-closed-banner" role="status">
+          <mat-icon>lock</mat-icon>
+          Rejestracja zamknięta
+        </div>
+      }
     </form>
     @if (loading) {
     <div class="loading-spinner">

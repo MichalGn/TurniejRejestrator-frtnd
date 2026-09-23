@@ -24,7 +24,7 @@
   font-family: 'Roboto', sans-serif; // Or any other font you prefer
   font-size: 20px;
   font-weight: normal; //600; // Bold
-  margin: 0 0 10px;
+  margin: 10px 0 0;
   text-transform: uppercase; // Optional
   color: var(--mat-sys-on-surface); // Uses theme text color
   text-align: center;
@@ -220,4 +220,18 @@
 
 .delete-registration-btn mat-icon {
   margin-right: 6px;
+}
+
+.registration-closed-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #ef9a9a;
+  border-radius: 10px;
+  background: #ffebee;
+  color: #b71c1c;
+  font-weight: 600;
 }

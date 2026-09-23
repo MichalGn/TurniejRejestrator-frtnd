@@ -21,6 +21,7 @@ import { CommentPanel } from "./comment-panel/comment-panel";
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { GeneralSettingsService } from '../../_services/general-settings/general-settings-service';
 
 @Component({
   selector: 'app-club-register-page',
@@ -40,6 +41,7 @@ export class ClubRegisterPage {
   private priceService = inject(PriceService);
   private registrationService = inject(RegistrationService);
   private route = inject(ActivatedRoute);
+  private generalSettingsService = inject(GeneralSettingsService);
   loading = false;
   private snackbar = inject(SnackbarService);
   coachesRows: CoachRow[] = [];
@@ -51,6 +53,7 @@ export class ClubRegisterPage {
   editMode = false;
   isFamilyMode = false;
   registrationUuid: string | null = null;
+  registrationClosed = false;
   private originalEmail: string | null = null;
   totalPrice = 0;
   coachesCount = 0;
@@ -89,6 +92,7 @@ export class ClubRegisterPage {
     this.editMode = !!this.registrationUuid;
     this.isFamilyMode = this.route.snapshot.routeConfig?.path?.startsWith('familyRegister') ?? false;
     this.configureClubForm();
+    this.loadRegistrationClosedState();
 
     // Load already-used emails
     this.registrationService.readEmails().subscribe({
@@ -116,6 +120,19 @@ export class ClubRegisterPage {
 
     if (this.registrationUuid) {
       this.loadRegistrationForEdit(this.registrationUuid);
+    }
+  }
+
+  private loadRegistrationClosedState(): void {
+    this.generalSettingsService.isRegistrationClosed().subscribe(closed => {
+      this.registrationClosed = closed;
+      this.applyRegistrationClosedState();
+    });
+  }
+
+  private applyRegistrationClosedState(): void {
+    if (this.registrationClosed) {
+      this.form.disable({ emitEvent: false });
     }
   }
 
@@ -162,6 +179,7 @@ export class ClubRegisterPage {
         this.playersCount = this.playersRows.length;
         this.coachesTotalPrice = this.coachesRows.reduce((sum, row) => sum + (row.fee ?? 0), 0);
         this.playersTotalPrice = this.playersRows.reduce((sum, row) => sum + (row.fee ?? 0), 0);
+        this.applyRegistrationClosedState();
       },
       error: e => {
         this.wasRemoved = true;
@@ -177,6 +195,7 @@ export class ClubRegisterPage {
 
 
   submit() {
+    if (this.loading || this.wasSent || this.registrationClosed) { return; }
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
 
     // 1) Read full objects from the sub-groups
@@ -262,7 +281,7 @@ console.log("abc, this.playersRows:", this.playersRows)
 
 
   removeRegistration(): void {
-    if (!this.editMode || !this.registrationUuid || this.loading || this.wasSent) {
+    if (!this.editMode || !this.registrationUuid || this.loading || this.wasSent || this.registrationClosed) {
       return;
     }
 

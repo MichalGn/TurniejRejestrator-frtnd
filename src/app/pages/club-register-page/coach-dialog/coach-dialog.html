@@ -36,8 +36,8 @@
     </mat-dialog-content>
 
     <mat-dialog-actions>
-        <button mat-button (click)="onNoClick()">Anuluj</button>
-        <button mat-button (click)="edit ? onEditClick() : onAddClick()" [disabled]="form.invalid">
+        <button mat-button type="button" (click)="onNoClick()">Anuluj</button>
+        <button mat-button type="button" (click)="edit ? onEditClick() : onAddClick()" [disabled]="form.invalid">
             {{ buttonDesc }}
         </button>
     </mat-dialog-actions>

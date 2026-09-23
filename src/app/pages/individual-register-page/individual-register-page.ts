@@ -19,6 +19,7 @@ import { distinctUntilChanged } from 'rxjs/operators';
 import { AccomodationAndMeal } from "../../shared/accomodation-and-meal/accomodation-and-meal";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { ActivatedRoute } from '@angular/router';
+import { GeneralSettingsService } from '../../_services/general-settings/general-settings-service';
 
 
 @Component({
@@ -42,6 +43,7 @@ export class IndividualRegisterPage implements OnInit {
   private priceService = inject(PriceService);
   private registrationService = inject(RegistrationService);
   private route = inject(ActivatedRoute);
+  private generalSettingsService = inject(GeneralSettingsService);
   loading = false;
   private snackbar = inject(SnackbarService);
   emailExists: boolean = false;
@@ -50,6 +52,7 @@ export class IndividualRegisterPage implements OnInit {
   wasRemoved = false;
   editMode = false;
   registrationUuid: string | null = null;
+  registrationClosed = false;
   private originalEmail: string | null = null;
   maxYear = new Date().getFullYear();
 
@@ -82,6 +85,7 @@ export class IndividualRegisterPage implements OnInit {
   ngOnInit(): void {
     this.registrationUuid = this.route.snapshot.paramMap.get('uuid');
     this.editMode = !!this.registrationUuid;
+    this.loadRegistrationClosedState();
 
     this.loadExistingEmails();
 
@@ -102,6 +106,19 @@ export class IndividualRegisterPage implements OnInit {
     this.form.valueChanges
       .pipe(debounceTime(120), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.recalcPrice());
+  }
+
+  private loadRegistrationClosedState(): void {
+    this.generalSettingsService.isRegistrationClosed().subscribe(closed => {
+      this.registrationClosed = closed;
+      this.applyRegistrationClosedState();
+    });
+  }
+
+  private applyRegistrationClosedState(): void {
+    if (this.registrationClosed) {
+      this.form.disable({ emitEvent: false });
+    }
   }
 
   private loadExistingEmails(): void {
@@ -160,6 +177,7 @@ export class IndividualRegisterPage implements OnInit {
           repeatEmail: data.repeatEmail ?? data.email ?? '',
         });
         this.recalcPrice();
+        this.applyRegistrationClosedState();
       },
       error: err => {
         this.snackbar.showError('Nie znaleziono zgłoszenia do edycji', err);
@@ -173,6 +191,7 @@ export class IndividualRegisterPage implements OnInit {
   get f() { return this.form.controls; } // convenience in template
 
   submit(): void {
+    if (this.loading || this.wasSent || this.registrationClosed) { return; }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -216,7 +235,7 @@ export class IndividualRegisterPage implements OnInit {
   }
 
   removeRegistration(): void {
-    if (!this.editMode || !this.registrationUuid || this.loading || this.wasSent) {
+    if (!this.editMode || !this.registrationUuid || this.loading || this.wasSent || this.registrationClosed) {
       return;
     }
 
@@ -261,6 +280,7 @@ export class IndividualRegisterPage implements OnInit {
     }
 
     this.recalcPrice();
+    this.applyRegistrationClosedState();
   }
 
   private recalcPrice(): void {

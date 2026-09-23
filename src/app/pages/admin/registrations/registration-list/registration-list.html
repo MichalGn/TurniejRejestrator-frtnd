@@ -90,6 +90,14 @@
 
                                     <span class="spacer"></span>
 
+                                    @if (element.uuid && !isRemovedRegistration(element)) {
+                                    <button mat-stroked-button type="button" class="form-link-btn"
+                                        (click)="openRegistrationForm(element); $event.stopPropagation()">
+                                        <mat-icon>open_in_new</mat-icon>
+                                        Formularz
+                                    </button>
+                                    }
+
                                     <!-- <button mat-raised-button color="warn" class="op-btn" [matMenuTriggerFor]="menu"
                                         (click)="$event.stopPropagation()">
                                         Operacje

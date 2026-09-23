@@ -43,6 +43,7 @@ type RegistrationListRow = RegistrationSummary & {
   coachesQnt?: number;
   playersQnt?: number;
   registrationType?: string;
+  uuid?: string;
 };
 
 @Component({
@@ -212,6 +213,28 @@ export class RegistrationList implements AfterViewInit {
     const city = row.city ?? '';
     const right = [zip, city].filter(Boolean).join(' ');
     return [street, right].filter(Boolean).join(', ');
+  }
+
+  isRemovedRegistration(row: RegistrationListRow): boolean {
+    const status = String((row as any)?.status ?? '').trim().toLowerCase();
+    return status === 'r' || status === 'removed';
+  }
+
+  openRegistrationForm(row: RegistrationListRow): void {
+    if (!row.uuid) {
+      this.snackbar.showWarning('Brak linku do formularza dla tego zgłoszenia.');
+      return;
+    }
+
+    const type = (row.registrationType ?? '').toUpperCase();
+    const path = type === 'FAMILY'
+      ? `/familyRegister/edit/${row.uuid}`
+      : type === 'CLUB'
+        ? `/clubRegister/edit/${row.uuid}`
+        : `/individualRegister/edit/${row.uuid}`;
+
+    const opened = window.open(path, '_blank');
+    if (opened) opened.opener = null;
   }
 
   onUnverify(row: RegistrationSummary) {
